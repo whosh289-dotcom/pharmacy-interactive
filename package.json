@@ -1,0 +1,16 @@
+{
+  "name": "pharmacy-interactive",
+  "version": "1.0.0",
+  "description": "Pharmacy Interactive — 25 clinical tools plus a DockFlow molecular docking workbench",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && cp -R public/. dist/ && bun build src/index.ts --outfile dist/_worker.js --target browser --format esm",
+    "test": "bun test",
+    "deploy": "bun test && bun run build && bunx wrangler deploy",
+    "deploy:pages": "bun test && bun run build && bunx wrangler pages deploy dist --project-name pharmacy-interactive --branch main",
+    "dev": "bunx wrangler dev"
+  },
+  "author": "whosh289-dotcom",
+  "license": "MIT",
+  "type": "module"
+}

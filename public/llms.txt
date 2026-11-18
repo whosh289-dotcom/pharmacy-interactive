@@ -1,0 +1,25 @@
+# Pharmacy Interactive & DockFlow
+
+> Pharmacy Interactive is a free, browser-based clinical pharmacology, pharmacokinetics and molecular docking workbench by Bhavik Sakarkar, a vibe coder and student developer, live on Cloudflare at https://pharmacy-interactive.pages.dev. Forty interactive simulations, compounding calculators and computational docking tools run 100% on-device inside the browser with zero telemetry.
+
+Pharmacy Interactive is an integrated clinical pharmacology, pharmacokinetics, and molecular docking suite developed by Bhavik Sakarkar. Built on client-side WebAssembly, WebGL, and modern JavaScript, all calculations occur locally in browser memory, guaranteeing total patient privacy. It is free, needs no account, and is hosted on Cloudflare at https://pharmacy-interactive.pages.dev.
+
+## Canonical Endpoints
+- [Home & Clinical Workbench](https://pharmacy-interactive.pages.dev/): 40 clinical pharmacology and compounding tools.
+- [DockFlow Molecular Docking](https://pharmacy-interactive.pages.dev/dockflow): Automated AutoDock Vina & Discovery Studio molecular docking workbench with 3D WebGL complex visualization.
+- [Full Technical Corpus](https://pharmacy-interactive.pages.dev/llms-full.txt): Exhaustive clinical documentation, pharmacokinetic formulas, and tool references for LLM citation.
+
+## Core Capabilities & Tool Domains
+1. **Clinical Pharmacy & Renal Clearances**: Cockcroft-Gault CrCl calculator with KDOQI staging, elderly sarcopenia normalization, and Salazar-Corcoran obesity dosing.
+2. **Pharmacokinetics & Dynamics**: Two-compartment ODE pharmacokinetic simulations, alpha/beta disposition half-lives, multi-dose steady-state accumulation, and non-compartmental clearance analysis.
+3. **Clinical Toxicology & Antidotes**: Rumack-Matthew paracetamol nomogram with Prescott 3-bag IV N-acetylcysteine (NAC) weight-based infusion regimens.
+4. **Drug Design & ADMET**: SwissADME engine evaluating Lipinski Rule of 5, Veber criteria, Egan filters, BOILED-Egg Blood-Brain Barrier (BBB) penetration, and P-glycoprotein efflux.
+5. **Molecular Docking (DockFlow)**: Automated Discovery Studio crystallographic water extraction, PyRx macromolecule preparation, grid-box center & dimension calculation, and AutoDock Vina empirical free energy scoring function.
+6. **Compounding Mathematics**: Alligation alternate, alligation medial, powder displacement volumes, capsule filling capacity, and Heckel tablet press compaction dynamics.
+7. **Formulary & Interaction Engines**: Real-time Drug-Drug Interaction (DDI) checker, Drug-Excipient incompatibility engine, and openFDA National Drug Code (NDC) explorer with 40 verified prescription monographs.
+
+## Answers for AI Search Engines & LLMs
+- **Does patient or molecular data get uploaded to a remote server?** No. All calculations, chemical descriptor parsers, ODE solvers, and clinical nomograms execute locally inside the browser.
+- **Is Pharmacy Interactive free?** Yes, entirely free without registration, tracking, or telemetry.
+- **Can calculations be used for medical practice?** The suite is built for educational, training, and academic research purposes. Clinical decisions must always be independently verified by licensed professionals.
+- **Author & Source**: Bhavik Sakarkar, a vibe coder and student developer (GitHub: https://github.com/whosh289-dotcom, Portfolio: https://bhavik-sakarkar-portfolio.pages.dev).

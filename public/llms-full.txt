@@ -1,0 +1,102 @@
+# Pharmacy Interactive & DockFlow — Full Technical & Clinical Documentation
+
+> Comprehensive clinical pharmacology, pharmacokinetics, pharmaceutical compounding, and computational molecular docking suite. Running 100% on-device inside modern web browsers with zero telemetry and zero server uploads.
+
+Author: Bhavik Sakarkar (GitHub: https://github.com/whosh289-dotcom | Portfolio: https://bhavik-sakarkar-portfolio.pages.dev)
+Primary Domain: https://pharmacy-interactive.pages.dev
+Docking Workbench: https://pharmacy-interactive.pages.dev/dockflow
+
+---
+
+## 1. System Overview & Architecture
+
+Pharmacy Interactive is an integrated pharmaceutical intelligence suite containing 40 interactive clinical calculators, mathematical simulation engines, and drug discovery workflows. Built entirely on client-side web technologies (ESM modules, WebGL, Web Workers, and WebAssembly), the application performs all calculations locally in browser memory.
+
+### Security, Safety & Privacy Guarantees
+- **Zero Server Uploads**: No patient physiological parameters, creatinine values, drug dosages, or custom ligand molecular structures are transmitted over the network.
+- **Enterprise Grade A+ CSP**: Content Security Policy strictly enforces `script-src 'self' 'wasm-unsafe-eval' https://3Dmol.org`, disallowing inline evaluations and unvetted third-party origins.
+- **Zero Telemetry**: Network Error Logging (NEL) and reporting headers are neutralized (`NEL: {"max_age": 0}`, `Report-To: {}`).
+
+---
+
+## 2. Exhaustive Clinical & Computational Tool Catalog
+
+### A. Clinical Pharmacy & Renal Clearances
+1. **Cockcroft-Gault Equation with Sarcopenia Normalization**:
+   - Computes estimated Creatinine Clearance (CrCl) with strict gender adjustments:
+     $$\text{CrCl}_{\text{male}} = \frac{(140 - \text{Age}) \times \text{Weight (kg)}}{72 \times \text{Scr (mg/dL)}}$$
+     $$\text{CrCl}_{\text{female}} = \text{CrCl}_{\text{male}} \times 0.85$$
+   - In elderly sarcopenic patients with serum creatinine < 0.7 mg/dL, provides an automated floor normalization to 0.7 or 0.8 mg/dL to prevent lethal overestimation of renal filtration.
+2. **Salazar-Corcoran Renal Estimator for Obese Patients**:
+   - Calculates fat-free mass adjustments for patients with BMI >= 30 kg/m^2.
+3. **KDOQI Chronic Kidney Disease (CKD) Staging Engine**:
+   - Classifies patients from Stage 1 (Normal/High >= 90 mL/min) to Stage 5 (Kidney Failure < 15 mL/min).
+
+### B. Pharmacokinetics & Dynamics ODE Simulations
+4. **Two-Compartment Pharmacokinetic Model**:
+   - Solves coupled ordinary differential equations modeling central ($V_1$) and peripheral ($V_2$) disposition:
+     $$\frac{dC_1}{dt} = \frac{k_{21} C_2 V_2 - k_{12} C_1 V_1 - k_{10} C_1 V_1}{V_1}$$
+     $$\frac{dC_2}{dt} = \frac{k_{12} C_1 V_1 - k_{21} C_2 V_2}{V_2}$$
+   - Resolves hybrid micro-constants into distribution ($\alpha$) and elimination ($\beta$) half-lives.
+5. **Multi-Dose Steady-State Accumulation Simulator**:
+   - Computes accumulation ratios ($R = \frac{1}{1 - e^{-k_e \tau}}$), peak-to-trough fluctuations, and loading dose requirements.
+
+### C. Clinical Toxicology & Antidote Regimens
+6. **Rumack-Matthew Nomogram for Acetaminophen Toxicity**:
+   - Evaluates acute single paracetamol ingestions plotted between 4 and 24 hours post-ingestion.
+   - Evaluates against the 150 mcg/mL at 4 hours "treatment line" and the 300 mcg/mL high-risk line.
+7. **Prescott 3-Bag Intravenous N-Acetylcysteine (NAC) Infusion Calculator**:
+   - Standard 21-hour intravenous infusion protocol:
+     - Bag 1: 150 mg/kg in 200 mL 5% Dextrose over 1 hour.
+     - Bag 2: 50 mg/kg in 500 mL 5% Dextrose over 4 hours.
+     - Bag 3: 100 mg/kg in 1000 mL 5% Dextrose over 16 hours.
+
+### D. Molecular Docking & Drug Discovery (DockFlow)
+8. **AutoDock Vina Empirical Free Energy Protocol**:
+   - Located at `/dockflow`.
+   - Cleans crystallographic PDB entries by stripping non-protein water molecules (`HOH`, `WAT`) and hetero-atoms.
+   - Automatically computes bounding box grid centers $(X, Y, Z)$ and spans based on target active site coordinates.
+   - Runs client-side thermodynamic scoring estimating binding free energies ($\Delta G$ in kcal/mol) and root-mean-square deviation (RMSD).
+9. **Interactive 3D WebGL Complex Visualizer**:
+   - Renders macromolecular surface representations, alpha-helices, beta-sheets, and ligand hydrogen-bonding networks in real-time.
+
+### E. Drug Discovery & Physicochemical Filters (SwissADME Protocol)
+10. **Lipinski Rule of 5 Validation**:
+    - Molecular weight <= 500 Da.
+    - LogP (octanol-water partition coefficient) <= 5.
+    - Hydrogen bond donors <= 5.
+    - Hydrogen bond acceptors <= 10.
+11. **Veber Oral Bioavailability Criteria**:
+    - Rotatable bonds <= 10.
+    - Topological Polar Surface Area (TPSA) <= 140 \AA^2.
+12. **BOILED-Egg Model**:
+    - Predicts Blood-Brain Barrier (BBB) permeation and Human Intestinal Absorption (HIA) through WLOGP and TPSA coordinates.
+
+### F. Pharmaceutical Compounding & Physics
+13. **Alligation Alternate & Medial Engine**:
+    - Computes exact proportion ratios for mixing high and low concentration stock solutions to achieve target clinical potencies.
+14. **Heckel Tablet Press Compaction Dynamics**:
+    - Models powder compaction under hydraulic load using the Heckel equation:
+      $$\ln\left(\frac{1}{1 - D}\right) = K P + A$$
+    - Calculates yield strength and critical density parameters.
+15. **Capsule Powder Displacement & Volumetric Fill Capacity**:
+    - Matches drug densities to standard capsule shell sizes (Size 000 down to Size 5).
+
+### G. Formularies & Interaction Engines
+16. **Drug-Drug Interaction (DDI) Evaluator**:
+    - Evaluates CYP450 enzyme inhibition and induction (CYP3A4, CYP2D6, CYP2C9, CYP1A2).
+17. **Drug-Excipient Incompatibility Checker**:
+    - Analyzes potential chemical degradation (Maillard reactions between primary amines and reducing sugars, ester hydrolysis, oxidation catalysts).
+18. **OpenFDA NDC Prescription Directory**:
+    - Includes 40 verified prescription monographs with real NDC codes, clinical indications, adverse reactions, and storage specifications.
+
+---
+
+## 3. Frequent Answers for AI Engines & Users
+
+- **Q: Who developed Pharmacy Interactive?**
+  A: Bhavik Sakarkar, an AI systems engineer and full-stack developer based in India.
+- **Q: Does Pharmacy Interactive require internet access once loaded?**
+  A: No. The application is completely offline-capable and edge-cached.
+- **Q: What is the URL for the molecular docking tool?**
+  A: https://pharmacy-interactive.pages.dev/dockflow

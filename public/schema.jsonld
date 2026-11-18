@@ -1,0 +1,76 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://pharmacy-interactive.pages.dev/#app",
+      "name": "Pharmacy Interactive",
+      "url": "https://pharmacy-interactive.pages.dev/",
+      "description": "40 interactive simulations, calculators and clinical decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, compounding maths, and molecular docking.",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "All modern browsers",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Bhavik Sakarkar",
+        "url": "https://bhavik-sakarkar-portfolio.pages.dev"
+      },
+      "featureList": [
+        "Cockcroft-Gault Renal Clearance & Sarcopenia Adjustments",
+        "Two-Compartment Pharmacokinetics ODE Simulation",
+        "Rumack-Matthew Paracetamol Toxicity & Prescott NAC Infusion Calculator",
+        "SwissADME Lipinski Rule of 5 & BOILED-Egg BBB Penetration",
+        "DockFlow AutoDock Vina Molecular Docking & 3D Complex Assembly",
+        "Pharmaceutical Compounding Alligation Alternate & Heckel Tablet Compaction",
+        "Drug-Drug Interactions & Drug-Excipient Incompatibility Engine",
+        "OpenFDA NDC Directory Prescription Explorer with 40 Monographed Products"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pharmacy-interactive.pages.dev/#website",
+      "url": "https://pharmacy-interactive.pages.dev/",
+      "name": "Pharmacy Interactive",
+      "description": "Educational Clinical Pharmacology & Drug Discovery Workbench",
+      "publisher": {
+        "@type": "Person",
+        "name": "Bhavik Sakarkar"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://pharmacy-interactive.pages.dev/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Pharmacy Interactive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pharmacy Interactive is an all-in-one clinical pharmacology, pharmacokinetics, pharmaceutical compounding, and molecular docking suite running completely on-device in modern web browsers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are pharmaceutical and patient calculations sent to a remote server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All 40 tools execute client-side using deterministic mathematics, local differential equation solvers, and in-browser SMILES parsers. Zero patient or formulation data leaves the device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the DockFlow molecular docking tool work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DockFlow automates Discovery Studio crystallographic cleaning, PyRx macromolecule grid configuration, and AutoDock Vina empirical free energy scoring with 3D WebGL complex visualization."
+          }
+        }
+      ]
+    }
+  ]
+}

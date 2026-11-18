@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+out/
+.wrangler/
+.env
+.env.*
+.dev.vars
+src-tauri/target/
+src-tauri/gen/
+toolchain/
+audit-run/
+*.zip
+*.log
+.DS_Store

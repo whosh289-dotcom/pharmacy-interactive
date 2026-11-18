@@ -1,0 +1,326 @@
+/**
+ * Pharmacy Interactive — core runtime
+ * Router and view management.
+ */
+
+import { TOOLS, CATEGORIES } from "./registry.js";
+export * from "./ui.js";
+import { $, $$, esc } from "./ui.js";
+import { KNOWN_STRUCTURES } from "./stability_engine.js";
+import { generate2dMoleculeSvg } from "./engine/structure_uploader.js";
+
+/* ------------------------------------------------------------------ */
+/* rendering / router                                                  */
+/* ------------------------------------------------------------------ */
+
+const byId = new Map(TOOLS.map((t) => [t.id, t]));
+const catById = new Map(CATEGORIES.map((c) => [c.id, c]));
+const main = $("#main");
+const sidebar = $("#sidebar");
+const searchInput = $("#toolSearch");
+if (searchInput) searchInput.placeholder = `Search ${TOOLS.length} tools…`;
+let navItemObserver = null;
+
+function navMarkup() {
+  return `<span class="nav-glider" aria-hidden="true"></span>` + CATEGORIES.map((c) => {
+    const items = TOOLS.filter((t) => t.cat === c.id);
+    return `<div class="nav-group">
+      <div class="nav-group-title"><span class="num">${c.n}</span><span>${c.short}</span></div>
+      ${items
+        .map(
+          (t) =>
+            `<a class="nav-item" href="#/t/${t.id}" data-tool="${t.id}"><span aria-hidden="true">${t.icon}</span><span>${t.title}</span></a>`
+        )
+        .join("")}
+    </div>`;
+  }).join("");
+}
+
+function homeMarkup() {
+  const sections = CATEGORIES.map((c) => {
+    const items = TOOLS.filter((t) => t.cat === c.id);
+    return `<section class="cat-section" id="cat-${c.id}">
+      <div class="cat-head"><h2>${c.icon} ${c.name}</h2><span class="count">${items.length} tools</span></div>
+      <div class="card-grid">
+        ${items
+          .map(
+            (t) => `<a class="tool-card" href="#/t/${t.id}">
+              <span class="tc-icon" aria-hidden="true">${t.icon}</span>
+              <h3>${t.title}</h3>
+              <p>${t.blurb}</p>
+            </a>`
+          )
+          .join("")}
+      </div>
+    </section>`;
+  }).join("");
+
+  return `<div class="hero">
+      <h1>Forty <span>interactive clinical pharmacy</span> tools & verified formulas</h1>
+      <p class="hero-lead">Diagnostics, pharmacokinetics, toxicology, compounding and molecular docking — each one a working model that runs entirely in your browser.</p>
+      <details class="hero-more">
+        <summary>See what's included</summary>
+        <p>ABG and anion-gap diagnostics, opioid MME tapering, USP &lt;711&gt; dissolution and FDA f1/f2 biowaivers, HLB and emulsion compounding, therapeutic drug monitoring, electrolyte and osmolality deficits, bioequivalence TOST statistics, buffer capacity and isotonicity, renal dose titration, Rumack–Matthew nomograms, two-compartment simulation, CYP interactions, alligations, custom equation checks, and docking against real PDB crystals.</p>
+      </details>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>${TOOLS.length}</b><span>Interactive tools</span></div>
+        <div class="hero-stat"><b>${CATEGORIES.length}</b><span>Domains</span></div>
+        <div class="hero-stat"><b>0</b><span>Uploads</span></div>
+      </div>
+    </div>
+    ${sections}
+    <div class="foot">
+      <strong>Educational simulation only — verify everything.</strong> Any calculation you perform or use here is solely your responsibility to independently calculate and verify. These interactive models are teaching simulations — not automated clinical decision support. Always consult current official labelling and institutional protocols.
+    </div>`;
+}
+
+function moveNavGlider(active, instant = false) {
+  const glider = $(".nav-glider", sidebar);
+  if (!glider || !active) return;
+  const apply = () => {
+    glider.style.width = `${active.offsetWidth}px`;
+    glider.style.height = `${active.offsetHeight}px`;
+    glider.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+  };
+  // First appearance snaps into place; later moves glide with a spring-like ease.
+  if (instant || !glider.classList.contains("on")) {
+    glider.style.transition = "none";
+    apply();
+    void glider.offsetWidth;
+    glider.style.transition = "";
+  } else {
+    apply();
+  }
+  glider.classList.add("on");
+}
+
+function watchNavItem(item) {
+  if (!("ResizeObserver" in window)) return;
+  navItemObserver?.disconnect();
+  navItemObserver = null;
+  if (!item) return;
+  navItemObserver = new ResizeObserver(() => moveNavGlider(item, true));
+  navItemObserver.observe(item);
+}
+
+function setActiveNav(id) {
+  $$(".nav-item", sidebar).forEach((a) => a.classList.toggle("active", a.dataset.tool === id));
+  const active = $(`.nav-item[data-tool="${id}"]`, sidebar);
+  if (!active) {
+    $(".nav-glider", sidebar)?.classList.remove("on");
+    watchNavItem(null);
+    return;
+  }
+  watchNavItem(active);
+  moveNavGlider(active);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On the mobile/tablet rail the nav scrolls sideways — centre the active tool
+  // without dragging the whole page vertically.
+  if (sidebar.scrollWidth > sidebar.clientWidth + 2) {
+    const s = sidebar.getBoundingClientRect();
+    const a = active.getBoundingClientRect();
+    const delta = a.left - s.left - (s.width - a.width) / 2;
+    sidebar.scrollBy({ left: delta, behavior: reduce ? "auto" : "smooth" });
+  } else if (sidebar.scrollHeight > sidebar.clientHeight + 2) {
+    active.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function renderHome() {
+  if (window.innerWidth <= 1080) sidebar.classList.remove("hidden");
+  main.innerHTML = homeMarkup();
+  setActiveNav(null);
+  document.title = "Pharmacy Interactive · DockFlow";
+}
+
+function renderSearch(q) {
+  const query = q.trim().toLowerCase();
+  const hits = TOOLS.filter((t) => {
+    const hay = `${t.title} ${t.blurb} ${t.keywords || ""} ${catById.get(t.cat).name}`.toLowerCase();
+    return query.split(/\s+/).every((w) => hay.includes(w));
+  });
+
+  const drugHits = [];
+  if (query.length >= 2) {
+    for (const [key, d] of Object.entries(KNOWN_STRUCTURES)) {
+      const hay = `${key} ${d.name || ""} ${d.class || ""} ${d.formula || ""}`.toLowerCase();
+      if (hay.includes(query)) {
+        drugHits.push({ key, ...d });
+        if (drugHits.length >= 6) break;
+      }
+    }
+  }
+
+  const drugCardsHtml = drugHits.length > 0 ? `
+    <div style="margin-bottom:20px">
+      <div style="font-size:11.5px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">
+        ⚗️ Curated Drug &amp; Biologic Entity Matches (${drugHits.length})
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">
+        ${drugHits.map((d) => `
+          <div style="background:#081224;border:1px solid #1e3a8a;border-radius:4px;padding:10px;display:flex;gap:10px;align-items:center">
+            <div style="width:72px;height:62px;background:#030814;border:1px solid #1e293b;border-radius:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+              ${generate2dMoleculeSvg(d.smiles || d.name, { width: 68, height: 58 })}
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11.5px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.name || d.key)}</div>
+              <div style="font-size:9.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.class || "Active Entity")}</div>
+              <div style="font-size:9px;color:#64748b;margin-top:2px">MW: ${d.mw ? d.mw.toFixed(1) : "—"} · ${esc(d.formula || "")}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+                <a href="#/t/pharm-degradation" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#38bdf8;text-decoration:none">⏳ Stability</a>
+                <a href="#/t/pk-swissadme" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#a78bfa;text-decoration:none">🧬 ADME</a>
+                <a href="#/t/clin-ddi" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#34d399;text-decoration:none">🤝 DDI</a>
+                <a href="#/t/pharm-surfactant" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#06b6d4;text-decoration:none">🫧 Surfactant</a>
+                <a href="#/t/clin-tdm" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#f43f5e;text-decoration:none">💉 TDM</a>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  main.innerHTML = `<div class="tool-head">
+      <div class="crumbs"><a href="#/">Home</a> / Search</div>
+      <h1>${hits.length} matching tool${hits.length === 1 ? "" : "s"}${drugHits.length ? ` & ${drugHits.length} drug monograph${drugHits.length === 1 ? "" : "s"}` : ""} for “${esc(q.trim())}”</h1>
+      <p>Instant cross-referencing across clinical calculators, kinetics models, and chemical monographs.</p>
+    </div>
+    ${drugCardsHtml}
+    ${
+      hits.length
+        ? `<div class="card-grid">${hits
+            .map(
+              (t) => `<a class="tool-card" href="#/t/${t.id}">
+                <span class="tc-icon" aria-hidden="true">${t.icon}</span>
+                <h3>${t.title}</h3>
+                <p>${t.blurb}</p>
+              </a>`
+            )
+            .join("")}</div>`
+        : `<div class="panel"><div class="empty">No tool matches that. Try “half-life”, “vancomycin”, “voceryq”, “alligation”, “capsule”, “osmolar” or “bioequivalence”.</div></div>`
+    }`;
+  setActiveNav(null);
+}
+
+function renderTool(id) {
+  const tool = byId.get(id);
+  if (!tool) {
+    renderHome();
+    return;
+  }
+  const cat = catById.get(tool.cat);
+  main.innerHTML = `<div class="tool-head">
+      <div class="crumbs"><a href="#/">Home</a> / ${cat.name}</div>
+      <h1>${tool.title}</h1>
+      <p>${tool.blurb}</p>
+    </div>
+    <div id="toolRoot"></div>
+    <div class="foot">
+      <strong>Educational model — verify everything.</strong> Any calculation you perform or use here is solely your responsibility to independently calculate and verify against official product monographs and clinical protocols. Values are computed from published mathematical relationships and representative benchmark data.
+    </div>`;
+  try {
+    setActiveNav(id);
+  } catch (navErr) {
+    console.warn("Navigation highlight warning:", navErr);
+  }
+  document.title = `${tool.title} · Pharmacy Interactive`;
+  const root = $("#toolRoot");
+  if (!root) {
+    console.error("Critical: #toolRoot element not found in DOM");
+    return;
+  }
+  try {
+    tool.render(root);
+    if (!root.innerHTML || root.innerHTML.trim() === "") {
+      root.innerHTML = `<div class="panel" style="padding:24px;border:1px solid #3b82f6;background:#061224;border-radius:6px">
+        <h3 style="color:#60a5fa;margin-bottom:8px">Loading Interactive Tool Interface</h3>
+        <p style="color:#94a3b8;font-size:12px">Preparing live calculation models and parameter listeners...</p>
+        <button type="button" class="btn" onclick="location.hash='#/t/${esc(id)}';location.reload()" style="margin-top:10px;padding:6px 14px;background:#3b82f6;color:#fff;border:none;border-radius:4px;cursor:pointer">Initialize Tool</button>
+      </div>`;
+    }
+  } catch (err) {
+    console.error(`Tool render failure for [${id}]:`, err);
+    const errText = err?.stack || err?.message || String(err);
+    root.innerHTML = `<div class="panel" style="padding:22px;border:1px solid #ef4444;background:#180b0e;border-radius:8px">
+      <div style="font-weight:700;color:#f87171;font-size:14px;margin-bottom:6px">Tool Initialization Warning</div>
+      <div style="color:#fca5a5;font-size:12px;line-height:1.5;margin-bottom:12px;font-family:ui-monospace,Menlo,monospace">${esc(errText)}</div>
+      <button type="button" class="btn" onclick="location.reload()" style="padding:6px 14px;background:#ef4444;color:#fff;border:none;border-radius:4px;cursor:pointer">Reload Tool</button>
+    </div>`;
+  }
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+
+function route() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const m = hash.match(/^t\/([a-z0-9-]+)$/);
+  document.body.classList.toggle("route-tool", !!(m && byId.has(m[1])));
+  if (m && byId.has(m[1])) {
+    if (searchInput && searchInput.value) searchInput.value = "";
+    renderTool(m[1]);
+    return;
+  }
+  if (searchInput && searchInput.value.trim()) {
+    renderSearch(searchInput.value);
+    return;
+  }
+  renderHome();
+}
+
+/* ------------------------------------------------------------------ */
+/* boot                                                                */
+/* ------------------------------------------------------------------ */
+
+sidebar.innerHTML = navMarkup();
+window.addEventListener("hashchange", route);
+
+// Keep the sticky rail and sidebar offsets correct when the topbar wraps,
+// the device rotates, or mobile browser chrome changes the viewport.
+const topbar = $(".topbar");
+const syncChrome = () => {
+  if (!topbar) return;
+  const height = Math.round(topbar.getBoundingClientRect().height);
+  if (height > 0) document.documentElement.style.setProperty("--topbar-h", `${height}px`);
+  const activeNav = $(".nav-item.active", sidebar);
+  if (activeNav) moveNavGlider(activeNav, true);
+};
+if (topbar && "ResizeObserver" in window) new ResizeObserver(syncChrome).observe(topbar);
+window.addEventListener("orientationchange", syncChrome);
+window.addEventListener("resize", syncChrome);
+syncChrome();
+
+// Font swaps can change an item's width after first paint; re-seat the glider.
+const repositionNav = () => {
+  const active = $(".nav-item.active", sidebar);
+  if (active) moveNavGlider(active, true);
+};
+window.addEventListener("load", repositionNav);
+if (document.fonts?.ready) document.fonts.ready.then(repositionNav).catch(() => {});
+
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value;
+  if (!q.trim()) {
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    renderHome();
+  } else {
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    renderSearch(q);
+  }
+});
+
+// Also clear search input whenever a tool route or hash change occurs
+window.addEventListener("hashchange", () => {
+  if (location.hash && searchInput.value) {
+    searchInput.value = "";
+  }
+});
+
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    searchInput.value = "";
+    renderHome();
+  }
+});
+
+route();
+// Late CSS/font application can widen the first active item after boot.
+setTimeout(repositionNav, 350);
