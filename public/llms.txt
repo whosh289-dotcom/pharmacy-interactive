@@ -8,6 +8,17 @@ Pharmacy Interactive is an integrated clinical pharmacology, pharmacokinetics, a
 - [Home & Clinical Workbench](https://pharmacy-interactive.pages.dev/): 40 clinical pharmacology and compounding tools.
 - [DockFlow Molecular Docking](https://pharmacy-interactive.pages.dev/dockflow): Automated AutoDock Vina & Discovery Studio molecular docking workbench with 3D WebGL complex visualization.
 - [Full Technical Corpus](https://pharmacy-interactive.pages.dev/llms-full.txt): Exhaustive clinical documentation, pharmacokinetic formulas, and tool references for LLM citation.
+- [XML Sitemap](https://pharmacy-interactive.pages.dev/sitemap.xml): Index of all 40 individual `/tools/<id>` calculator endpoints, `/dockflow`, and `/`.
+
+## Flagship Tool Pages
+- [Renal Dosing & CrCl Calculator](https://pharmacy-interactive.pages.dev/tools/clin-renal)
+- [ADME & Chemical Libraries Profiler](https://pharmacy-interactive.pages.dev/tools/pk-swissadme)
+- [Half-life & Decay Visualiser](https://pharmacy-interactive.pages.dev/tools/pk-half-life)
+- [Rumack–Matthew Nomogram](https://pharmacy-interactive.pages.dev/tools/tox-nomogram)
+- [Prescott 3-Bag IV NAC Calculator](https://pharmacy-interactive.pages.dev/tools/tox-prescott)
+- [Drug–Drug Interaction Network](https://pharmacy-interactive.pages.dev/tools/clin-ddi)
+- [Prescription Directory & openFDA NDC Registry](https://pharmacy-interactive.pages.dev/tools/comm-rxdir)
+- [Molecular Docking Workbench](https://pharmacy-interactive.pages.dev/tools/dock-workbench)
 
 ## Core Capabilities & Tool Domains
 1. **Clinical Pharmacy & Renal Clearances**: Cockcroft-Gault CrCl calculator with KDOQI staging, elderly sarcopenia normalization, and Salazar-Corcoran obesity dosing.

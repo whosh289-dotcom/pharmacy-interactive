@@ -36,7 +36,7 @@ const HTML_SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://3Dmol.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://files.rcsb.org https://api.fda.gov https://pubchem.ncbi.nlm.nih.gov; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';",
-  "Cache-Control": "no-cache, no-store, must-revalidate",
+  "Cache-Control": "public, max-age=0, must-revalidate",
   "NEL": '{"max_age": 0}',
   "Report-To": "{}"
 };
@@ -577,11 +577,13 @@ export default {
     // public/index.html is the Pharmacy Interactive home shell; the DockFlow
     // workbench SPA lives at /dockflow (dockflow.html) for existing links.
     if (env.ASSETS) {
-      // Clean URL for the old shell: serve the canonical home document instead
-      // of /pharmacy.html (which assets redirect back to /pharmacy).
-      const targetReq = url.pathname === "/pharmacy" || url.pathname === "/pharmacy/"
-        ? new Request(new URL("/", request.url), request)
-        : request;
+      // Clean URL for the old shell and trailing-slash tool URLs.
+      let targetReq = request;
+      if (url.pathname === "/pharmacy" || url.pathname === "/pharmacy/") {
+        targetReq = new Request(new URL("/", request.url), request);
+      } else if (/^\/tools\/[a-z0-9-]+\/$/.test(url.pathname)) {
+        targetReq = new Request(new URL(url.pathname.slice(0, -1), request.url), request);
+      }
       const assetResp = await env.ASSETS.fetch(targetReq);
       const newHeaders = new Headers(assetResp.headers);
       

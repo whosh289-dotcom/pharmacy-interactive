@@ -5,11 +5,14 @@
       "@type": "WebApplication",
       "@id": "https://pharmacy-interactive.pages.dev/#app",
       "name": "Pharmacy Interactive",
+      "alternateName": ["Pharmacy Interactive & DockFlow", "Pharmacy Interactive Workbench"],
       "url": "https://pharmacy-interactive.pages.dev/",
-      "description": "40 interactive simulations, calculators and clinical decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, compounding maths, and molecular docking.",
+      "image": "https://pharmacy-interactive.pages.dev/og-image.png",
+      "description": "40 interactive clinical simulations, calculators and decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, biologics, compounding maths, and molecular docking.",
       "applicationCategory": "HealthApplication",
       "operatingSystem": "All modern browsers",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "isAccessibleForFree": true,
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -18,7 +21,11 @@
       "author": {
         "@type": "Person",
         "name": "Bhavik Sakarkar",
-        "url": "https://bhavik-sakarkar-portfolio.pages.dev"
+        "url": "https://bhavik-sakarkar-portfolio.pages.dev",
+        "sameAs": [
+          "https://github.com/whosh289-dotcom",
+          "https://bhavik-sakarkar-portfolio.pages.dev"
+        ]
       },
       "featureList": [
         "Cockcroft-Gault Renal Clearance & Sarcopenia Adjustments",
@@ -39,7 +46,8 @@
       "description": "Educational Clinical Pharmacology & Drug Discovery Workbench",
       "publisher": {
         "@type": "Person",
-        "name": "Bhavik Sakarkar"
+        "name": "Bhavik Sakarkar",
+        "url": "https://bhavik-sakarkar-portfolio.pages.dev"
       }
     },
     {

@@ -29,7 +29,7 @@ function navMarkup() {
       ${items
         .map(
           (t) =>
-            `<a class="nav-item" href="#/t/${t.id}" data-tool="${t.id}"><span aria-hidden="true">${t.icon}</span><span>${t.title}</span></a>`
+            `<a class="nav-item" href="/tools/${t.id}" data-tool="${t.id}"><span aria-hidden="true">${t.icon}</span><span>${t.title}</span></a>`
         )
         .join("")}
     </div>`;
@@ -44,7 +44,7 @@ function homeMarkup() {
       <div class="card-grid">
         ${items
           .map(
-            (t) => `<a class="tool-card" href="#/t/${t.id}">
+            (t) => `<a class="tool-card" href="/tools/${t.id}">
               <span class="tc-icon" aria-hidden="true">${t.icon}</span>
               <h3>${t.title}</h3>
               <p>${t.blurb}</p>
@@ -56,7 +56,7 @@ function homeMarkup() {
   }).join("");
 
   return `<div class="hero">
-      <h1>Forty <span>interactive clinical pharmacy</span> tools & verified formulas</h1>
+      <h1><span>Pharmacy Interactive</span> — ${TOOLS.length} clinical pharmacology &amp; docking tools</h1>
       <p class="hero-lead">Diagnostics, pharmacokinetics, toxicology, compounding and molecular docking — each one a working model that runs entirely in your browser.</p>
       <details class="hero-more">
         <summary>See what's included</summary>
@@ -130,7 +130,7 @@ function renderHome() {
   if (window.innerWidth <= 1080) sidebar.classList.remove("hidden");
   main.innerHTML = homeMarkup();
   setActiveNav(null);
-  document.title = "Pharmacy Interactive · DockFlow";
+  document.title = "Pharmacy Interactive — 40 Clinical & PK Calculators | DockFlow";
 }
 
 function renderSearch(q) {
@@ -167,11 +167,11 @@ function renderSearch(q) {
               <div style="font-size:9.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.class || "Active Entity")}</div>
               <div style="font-size:9px;color:#64748b;margin-top:2px">MW: ${d.mw ? d.mw.toFixed(1) : "—"} · ${esc(d.formula || "")}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
-                <a href="#/t/pharm-degradation" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#38bdf8;text-decoration:none">⏳ Stability</a>
-                <a href="#/t/pk-swissadme" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#a78bfa;text-decoration:none">🧬 ADME</a>
-                <a href="#/t/clin-ddi" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#34d399;text-decoration:none">🤝 DDI</a>
-                <a href="#/t/pharm-surfactant" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#06b6d4;text-decoration:none">🫧 Surfactant</a>
-                <a href="#/t/clin-tdm" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#f43f5e;text-decoration:none">💉 TDM</a>
+                <a href="/tools/pharm-degradation" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#38bdf8;text-decoration:none">⏳ Stability</a>
+                <a href="/tools/pk-swissadme" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#a78bfa;text-decoration:none">🧬 ADME</a>
+                <a href="/tools/clin-ddi" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#34d399;text-decoration:none">🤝 DDI</a>
+                <a href="/tools/pharm-surfactant" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#06b6d4;text-decoration:none">🫧 Surfactant</a>
+                <a href="/tools/clin-tdm" class="btn sm" style="font-size:8.5px;padding:1px 4px;background:#1e293b;color:#f43f5e;text-decoration:none">💉 TDM</a>
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@ function renderSearch(q) {
   ` : "";
 
   main.innerHTML = `<div class="tool-head">
-      <div class="crumbs"><a href="#/">Home</a> / Search</div>
+      <div class="crumbs"><a href="/">Home</a> / Search</div>
       <h1>${hits.length} matching tool${hits.length === 1 ? "" : "s"}${drugHits.length ? ` & ${drugHits.length} drug monograph${drugHits.length === 1 ? "" : "s"}` : ""} for “${esc(q.trim())}”</h1>
       <p>Instant cross-referencing across clinical calculators, kinetics models, and chemical monographs.</p>
     </div>
@@ -190,7 +190,7 @@ function renderSearch(q) {
       hits.length
         ? `<div class="card-grid">${hits
             .map(
-              (t) => `<a class="tool-card" href="#/t/${t.id}">
+              (t) => `<a class="tool-card" href="/tools/${t.id}">
                 <span class="tc-icon" aria-hidden="true">${t.icon}</span>
                 <h3>${t.title}</h3>
                 <p>${t.blurb}</p>
@@ -210,7 +210,7 @@ function renderTool(id) {
   }
   const cat = catById.get(tool.cat);
   main.innerHTML = `<div class="tool-head">
-      <div class="crumbs"><a href="#/">Home</a> / ${cat.name}</div>
+      <div class="crumbs"><a href="/">Home</a> / ${cat.name}</div>
       <h1>${tool.title}</h1>
       <p>${tool.blurb}</p>
     </div>
@@ -223,7 +223,7 @@ function renderTool(id) {
   } catch (navErr) {
     console.warn("Navigation highlight warning:", navErr);
   }
-  document.title = `${tool.title} · Pharmacy Interactive`;
+  document.title = `${tool.title} — Pharmacy Interactive`;
   const root = $("#toolRoot");
   if (!root) {
     console.error("Critical: #toolRoot element not found in DOM");
@@ -235,7 +235,7 @@ function renderTool(id) {
       root.innerHTML = `<div class="panel" style="padding:24px;border:1px solid #3b82f6;background:#061224;border-radius:6px">
         <h3 style="color:#60a5fa;margin-bottom:8px">Loading Interactive Tool Interface</h3>
         <p style="color:#94a3b8;font-size:12px">Preparing live calculation models and parameter listeners...</p>
-        <button type="button" class="btn" onclick="location.hash='#/t/${esc(id)}';location.reload()" style="margin-top:10px;padding:6px 14px;background:#3b82f6;color:#fff;border:none;border-radius:4px;cursor:pointer">Initialize Tool</button>
+        <a href="/tools/${esc(id)}" class="btn" style="display:inline-block;margin-top:10px;padding:6px 14px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:4px">Reload Tool</a>
       </div>`;
     }
   } catch (err) {
@@ -244,19 +244,27 @@ function renderTool(id) {
     root.innerHTML = `<div class="panel" style="padding:22px;border:1px solid #ef4444;background:#180b0e;border-radius:8px">
       <div style="font-weight:700;color:#f87171;font-size:14px;margin-bottom:6px">Tool Initialization Warning</div>
       <div style="color:#fca5a5;font-size:12px;line-height:1.5;margin-bottom:12px;font-family:ui-monospace,Menlo,monospace">${esc(errText)}</div>
-      <button type="button" class="btn" onclick="location.reload()" style="padding:6px 14px;background:#ef4444;color:#fff;border:none;border-radius:4px;cursor:pointer">Reload Tool</button>
+      <a href="/tools/${esc(id)}" class="btn" style="display:inline-block;padding:6px 14px;background:#ef4444;color:#fff;text-decoration:none;border-radius:4px">Reload Tool</a>
     </div>`;
   }
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
-function route() {
+function getToolIdFromLocation() {
+  const pathMatch = location.pathname.match(/^\/tools\/([a-z0-9-]+?)(?:\.html)?\/?$/);
+  if (pathMatch && byId.has(pathMatch[1])) return pathMatch[1];
   const hash = location.hash.replace(/^#\/?/, "");
-  const m = hash.match(/^t\/([a-z0-9-]+)$/);
-  document.body.classList.toggle("route-tool", !!(m && byId.has(m[1])));
-  if (m && byId.has(m[1])) {
+  const hashMatch = hash.match(/^t\/([a-z0-9-]+)$/);
+  if (hashMatch && byId.has(hashMatch[1])) return hashMatch[1];
+  return null;
+}
+
+function route() {
+  const toolId = getToolIdFromLocation();
+  document.body.classList.toggle("route-tool", !!toolId);
+  if (toolId) {
     if (searchInput && searchInput.value) searchInput.value = "";
-    renderTool(m[1]);
+    renderTool(toolId);
     return;
   }
   if (searchInput && searchInput.value.trim()) {
@@ -272,6 +280,22 @@ function route() {
 
 sidebar.innerHTML = navMarkup();
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
+document.addEventListener("click", (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target?.closest?.("a[href]");
+  if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+  const href = link.getAttribute("href");
+  if (!href || href.startsWith("http") || href.startsWith("#")) return;
+  if (href === "/" || href.startsWith("/tools/")) {
+    e.preventDefault();
+    if (location.pathname !== href || location.hash) {
+      history.pushState(null, "", href);
+    }
+    if (searchInput && searchInput.value) searchInput.value = "";
+    route();
+  }
+});
 
 // Keep the sticky rail and sidebar offsets correct when the topbar wraps,
 // the device rotates, or mobile browser chrome changes the viewport.
@@ -298,11 +322,12 @@ if (document.fonts?.ready) document.fonts.ready.then(repositionNav).catch(() => 
 
 searchInput.addEventListener("input", () => {
   const q = searchInput.value;
+  if (location.pathname !== "/" || location.hash) {
+    history.replaceState(null, "", "/");
+  }
   if (!q.trim()) {
-    if (location.hash) history.replaceState(null, "", location.pathname);
     renderHome();
   } else {
-    if (location.hash) history.replaceState(null, "", location.pathname);
     renderSearch(q);
   }
 });
@@ -317,6 +342,7 @@ window.addEventListener("hashchange", () => {
 searchInput.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     searchInput.value = "";
+    if (location.pathname !== "/" || location.hash) history.replaceState(null, "", "/");
     renderHome();
   }
 });

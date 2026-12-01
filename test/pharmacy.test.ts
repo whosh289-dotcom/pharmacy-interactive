@@ -415,11 +415,12 @@ describe("Pharmacy Interactive — real prescription data", () => {
     }
   });
 
-  test("Pharmacy Interactive is the home page and the workbench lives at /dockflow", async () => {
+  test("Pharmacy Interactive is the home page, the workbench lives at /dockflow, and all 40 tools have static SEO pages", async () => {
     const home = await worker.fetch(new Request(`${ORIGIN}/`), assetEnv());
     expect(home.status).toBe(200);
     const homeHtml = await home.text();
     expect(homeHtml).toContain("Pharmacy Interactive");
+    expect(homeHtml).toContain("<h1");
     expect(homeHtml).toContain('/icon.png');
     expect(homeHtml).not.toMatch(/atlas/i);
 
@@ -427,6 +428,17 @@ describe("Pharmacy Interactive — real prescription data", () => {
     expect(workbench.status).toBe(200);
     const workbenchHtml = await workbench.text();
     expect(workbenchHtml).toContain("DockFlow");
+    expect(workbenchHtml).toContain("<h1");
+
+    const sitemap = read("public/sitemap.xml");
+    for (const id of toolIds()) {
+      const toolPage = await worker.fetch(new Request(`${ORIGIN}/tools/${id}`), assetEnv());
+      expect(toolPage.status).toBe(200);
+      const toolHtml = await toolPage.text();
+      expect(toolHtml).toContain(`https://pharmacy-interactive.pages.dev/tools/${id}`);
+      expect(toolHtml).toContain("<h1");
+      expect(sitemap).toContain(`https://pharmacy-interactive.pages.dev/tools/${id}`);
+    }
   });
 });
 

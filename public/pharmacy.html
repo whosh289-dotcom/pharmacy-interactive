@@ -5,28 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121212" />
   <meta name="color-scheme" content="dark" />
-  <title>Pharmacy Interactive — 40 Clinical &amp; PK Calculators | DockFlow</title>
-  <meta name="description" content="Forty interactive simulations, calculators and decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, biologics, compounding maths, community practice and molecular docking." />
+  <title>Pharmacy Interactive — 40 Clinical Pharmacology, PK &amp; Docking Calculators</title>
+  <meta name="description" content="Pharmacy Interactive is a free, on-device suite of 40 interactive simulations, clinical pharmacy calculators, pharmacokinetics models, toxicology nomograms, compounding maths tools, openFDA pill directory, and DockFlow AutoDock Vina molecular docking." />
+  <meta name="author" content="Bhavik Sakarkar" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://pharmacy-interactive.pages.dev/" />
   <meta name="google-site-verification" content="aSH94K901T9yxSxHWnoP88D_exEuAlXMi2A6PLlMqo0" />
   <meta name="google-site-verification" content="K2iOdhhxbD46DTYmcah63XfYKlZEsbhFY-d0JGiNsdU" />
   <meta name="google-site-verification" content="y3AhwapDh_X-M0__tnlQNungG0NIlCqY4Yb3Hijxhqk" />
+  <meta name="msvalidate.01" content="298B68D4FEB19B871DB381DC1884545B" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="alternate" type="text/plain" title="LLMs Context" href="/llms.txt" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pharmacy Interactive" />
-  <meta property="og:title" content="Pharmacy Interactive – 40 Clinical Pharmacology & Docking Calculators" />
+  <meta property="og:title" content="Pharmacy Interactive — 40 Clinical Pharmacology &amp; Docking Calculators" />
   <meta property="og:description" content="Interactive simulations, calculators and clinical decision tools spanning pharmacokinetics, toxicology, compounding maths, and AutoDock Vina molecular docking." />
   <meta property="og:url" content="https://pharmacy-interactive.pages.dev/" />
-  <meta property="og:image" content="https://pharmacy-interactive.pages.dev/icon.png" />
-  <meta property="og:image:width" content="512" />
-  <meta property="og:image:height" content="512" />
-  <meta property="og:image:alt" content="Pharmacy Interactive & DockFlow Logo" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Pharmacy Interactive – Clinical Pharmacology & Docking Tools" />
+  <meta property="og:image" content="https://pharmacy-interactive.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pharmacy Interactive — 40 Clinical, PK &amp; Molecular Docking Calculators" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pharmacy Interactive — Clinical Pharmacology &amp; Docking Tools" />
   <meta name="twitter:description" content="40 interactive simulations and calculators spanning pharmacokinetics, toxicology, compounding, and molecular docking." />
-  <meta name="twitter:image" content="https://pharmacy-interactive.pages.dev/icon.png" />
+  <meta name="twitter:image" content="https://pharmacy-interactive.pages.dev/og-image.png" />
   <meta name="twitter:creator" content="@whosh289" />
   <link rel="stylesheet" href="/pharmacy.css?v=3.5.1" />
   <script type="application/ld+json">
@@ -37,11 +40,14 @@
         "@type": "WebApplication",
         "@id": "https://pharmacy-interactive.pages.dev/#app",
         "name": "Pharmacy Interactive",
+        "alternateName": ["Pharmacy Interactive & DockFlow", "Pharmacy Interactive Workbench"],
         "url": "https://pharmacy-interactive.pages.dev/",
-        "description": "40 interactive clinical simulations, calculators and decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, toxicology, compounding maths, and molecular docking.",
+        "image": "https://pharmacy-interactive.pages.dev/og-image.png",
+        "description": "40 interactive clinical simulations, calculators and decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, biologics, compounding maths, and molecular docking.",
         "applicationCategory": "HealthApplication",
         "operatingSystem": "All modern browsers",
         "browserRequirements": "Requires JavaScript. Requires HTML5.",
+        "isAccessibleForFree": true,
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -50,7 +56,11 @@
         "author": {
           "@type": "Person",
           "name": "Bhavik Sakarkar",
-          "url": "https://bhavik-sakarkar-portfolio.pages.dev"
+          "url": "https://bhavik-sakarkar-portfolio.pages.dev",
+          "sameAs": [
+            "https://github.com/whosh289-dotcom",
+            "https://bhavik-sakarkar-portfolio.pages.dev"
+          ]
         },
         "featureList": [
           "Cockcroft-Gault Renal Clearance & Sarcopenia Adjustments",
@@ -71,7 +81,8 @@
         "description": "Educational Clinical Pharmacology & Drug Discovery Workbench",
         "publisher": {
           "@type": "Person",
-          "name": "Bhavik Sakarkar"
+          "name": "Bhavik Sakarkar",
+          "url": "https://bhavik-sakarkar-portfolio.pages.dev"
         }
       },
       {
@@ -123,7 +134,7 @@
           <div class="brand-sub">Simulations · Calculators · Decisions</div>
         </div>
       </a>
-      <a class="hub-btn" href="#/" aria-label="Browse all tools">☰ All tools</a>
+      <a class="hub-btn" href="/" aria-label="Browse all tools">☰ All tools</a>
       <div class="edu-tag-top" id="topEduTag" title="Educational simulation only: Any calculation you perform or use here is solely your responsibility to independently calculate and verify.">
         <span class="edu-tag-dot" aria-hidden="true"></span>
         <span class="edu-main-text">EDU ONLY</span>
@@ -138,7 +149,126 @@
 
   <div class="shell">
     <aside class="sidebar" id="sidebar" aria-label="Tool navigation"></aside>
-    <main class="content" id="main"></main>
+    <main class="content" id="main">
+      <div class="hero">
+        <h1><span>Pharmacy Interactive</span> — 40 clinical pharmacology &amp; docking tools</h1>
+        <p class="hero-lead">Diagnostics, pharmacokinetics, toxicology, compounding and molecular docking — each one a working model that runs entirely in your browser.</p>
+      </div>
+    </main>
   </div>
+
+  <style>
+    .made-by-footer a { color: inherit; }
+    .made-by-footer a:hover { opacity: 0.75; }
+  </style>
+  <!-- tool-index:start -->
+  <section id="tool-index" aria-labelledby="tool-index-title" style="border-top:1px solid rgba(128,128,128,.25);padding:28px 20px 10px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.7">
+    <h2 id="tool-index-title" style="font-size:19px;margin:0 0 8px">All 40 tools in Pharmacy Interactive</h2>
+    <p style="margin:0 0 10px;opacity:.9">Every tool below runs entirely on-device in the browser — no upload, no account, no telemetry. Grouped by clinical domain.</p>
+    <h3 style="font-size:15px;margin:18px 0 8px">Pharmacokinetics &amp; Drug Metabolism (ADME) (5)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/pk-swissadme" style="font-weight:700">ADME &amp; Chemical Libraries Profiler</a> — Physicochemical properties, Lipinski/Ghose/Veber/Egan/Muegge druglikeness filters, BOILED-Egg HIA/BBB model, CYP450 isozymes, and cross-references to PubChem, DrugBank, and ChEMBL.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pk-half-life" style="font-weight:700">Half-life &amp; decay visualiser</a> — Multi-dose plasma curves with organ-function and age modifiers, Cmax/Cmin, AUC, accumulation and a live therapeutic window.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pk-first-pass" style="font-weight:700">First-pass effect journey</a> — Animated oral-to-systemic transit: absorption, enterocyte metabolism, portal vein and hepatic extraction, with the F = Fa(1−Eg)(1−Eh) waterfall.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pk-cyp" style="font-weight:700">CYP inhibition &amp; induction simulator</a> — Pick a victim and a perpetrator: watch enzyme activity, AUC ratio and a 14-day exposure curve, including the prodrug inversion.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pk-compartments" style="font-weight:700">Compartment model simulator</a> — Two-tank fluid model of drug distribution: tune k₁₀/k₁₂/k₂₁ and watch α and β half-lives, Vd,ss and tissue loading.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Pharmacology &amp; Molecular Mechanisms (3)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/moa-receptor" style="font-weight:700">Receptor–ligand binding lab</a> — Drag full, partial, inverse agonists or antagonists onto a GPCR and watch occupancy, cAMP and the downstream response change.</li>
+        <li style="margin:0 0 6px"><a href="/tools/moa-cascade" style="font-weight:700">Signalling cascade timeline</a> — Step through insulin/GLUT-4, β₂/cAMP, ACE/RAAS and statin/HMG-CoA pathways node by node with timing and mechanism.</li>
+        <li style="margin:0 0 6px"><a href="/tools/moa-sar" style="font-weight:700">Structure–activity relationship toggles</a> — Click ring positions to add substituents and watch logP, TPSA, molecular weight, predicted potency and CNS penetration respond.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Clinical Pharmacy &amp; Diagnostics (8)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/clin-ddi" style="font-weight:700">Drug–drug interaction network</a> — Build a medication list and watch a live interaction graph form, colour-coded from minor to contraindicated, with mechanism and management.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-iv" style="font-weight:700">IV Y-site compatibility matrix</a> — Cross-reference sixteen IV medicines for precipitation risk before they meet in the same line, with the evidence note behind each cell.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-renal" style="font-weight:700">Renal dosing &amp; CrCl calculator</a> — Cockcroft–Gault, CKD-EPI, IBW/ABW and BSA from age, weight, height and creatinine — then the adjusted dose for nine common medicines.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-antibio" style="font-weight:700">Antibiogram &amp; resistance map</a> — A local susceptibility heatmap across eight organisms and ten antibiotics, with ranked empiric options and coverage thresholds.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-tdm" style="font-weight:700">Therapeutic drug monitoring &amp; peak/trough dosing</a> — Sawchuk–Zaske 2-point PK, Hartford extended-interval nomogram, steady-state peak/trough target optimization and AUC24/MIC estimation for narrow therapeutic index drugs.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-osm" style="font-weight:700">Electrolyte &amp; osmolality deficit infusion engine</a> — Adrogué–Madias hyponatremia/hypernatremia correction kinetics, serum osmolar gap toxic alcohol triage, and safe hourly infusion rate limits to avoid osmotic demyelination.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-abg" style="font-weight:700">Acid–base arterial blood gas (ABG) &amp; anion gap diagnostic engine</a> — Davenport nomogram canvas, Winter's formula secondary compensation, albumin-corrected anion gap, delta-delta ratio, Berlin ARDS P/F classification, and GOLDMARK/HARDUP clinical differentials.</li>
+        <li style="margin:0 0 6px"><a href="/tools/clin-opioid" style="font-weight:700">Opioid equianalgesic converter &amp; CDC MME tapering engine</a> — Morphine milligram equivalent (MME) conversions across oral/IV hydromorphone, oxycodone, fentanyl, and methadone with incomplete cross-tolerance reduction (25%–50%), breakthrough PRN calculation, and 4-week step-down tapering schedules.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Pharmacogenomics (2)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/pgx-predictor" style="font-weight:700">Genetic drug-response predictor</a> — Choose alleles for CYP2C19, CYP2C9/VKORC1, CYP2D6, TPMT, HLA-B or SLCO1B1 and see the phenotype, dose and CPIC-style action change live.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pgx-chromosome" style="font-weight:700">Chromosomal target map</a> — Click pharmacogenes on a chromosome ideogram — DPYD, CYP2D6, HLA-B, VKORC1, G6PD and more — to see variants, consequences and actions.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Toxicology &amp; Emergency Pharmacy (3)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/tox-antidote" style="font-weight:700">Antidote mapping dashboard</a> — Twenty-one toxins and toxidromes mapped to the right antidote, exact dose, mechanism and the trap that catches people out.</li>
+        <li style="margin:0 0 6px"><a href="/tools/tox-nomogram" style="font-weight:700">Rumack–Matthew nomogram</a> — Plot a paracetamol level against hours post-ingestion and see instantly whether the patient sits above the NAC treatment line.</li>
+        <li style="margin:0 0 6px"><a href="/tools/tox-prescott" style="font-weight:700">Prescott 3-bag IV NAC infusion calculator</a> — Exact 21-hour intravenous N-acetylcysteine resuscitation protocol: 150/50/100 mg/kg dosing, 110 kg ceiling, pump rates, fluid volumes, and anaphylactoid management.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Biologics &amp; Biotechnology (2)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/bio-mab" style="font-weight:700">Monoclonal antibody builder</a> — Choose target, format, Fc engineering and humanisation; the Y-shaped construct redraws with ADCC, CDC, half-life and immunogenicity.</li>
+        <li style="margin:0 0 6px"><a href="/tools/bio-biosimilar" style="font-weight:700">Biosimilar structural comparator</a> — Tune glycan microheterogeneity, oxidation and aggregation to see the analytical similarity score and which critical attributes drift out of range.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Pharmaceutics &amp; Compounding (9)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/pharm-alligation" style="font-weight:700">Alligation alternate grid</a> — Mix two stock strengths to hit a target percentage — the classic cross-difference grid, worked calculation and volume check.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-capsule" style="font-weight:700">Capsule capacity &amp; displacement</a> — Pick a shell size, drug weight and displacement factor to see the exact diluent mass, fill percentage and batch bulk powder.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-tablet" style="font-weight:700">Tablet press &amp; compaction simulation</a> — Run compression cycles on direct-compression and wet-granulation blends. Heckel compaction mechanics, punch speed, ejection force, and USP friability.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-degradation" style="font-weight:700">Drug degradation kinetics &amp; shelf-life</a> — Arrhenius temperature extrapolation, zero/first-order reaction kinetics, t90 shelf-life computation, pH-rate profiles and storage stability curves.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-excipient" style="font-weight:700">Drug–excipient incompatibility matrix</a> — Interactive 35-excipient compatibility &amp; interaction matrix: screen APIs for Maillard browning, ester hydrolysis, cation chelation, peroxide oxidation and formulation blend risk.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-bioequiv" style="font-weight:700">Bioequivalence &amp; 90% CI TOST statistical engine</a> — FDA &amp; EMA Two One-Sided Tests (TOST, Schuirmann's test) generic bioequivalence simulation: 90% confidence interval, intra-subject variability, and statistical power analysis.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-buffer" style="font-weight:700">Buffer capacity, Sorensen &amp; isotonicity compounding calculator</a> — Van Slyke buffer capacity (β), Henderson–Hasselbalch conjugate salt ratios, and White–Vincent / Sprowls sodium chloride equivalent (E-value) isotonicity adjustments.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-surfactant" style="font-weight:700">Ternary phase diagram, surfactant HLB &amp; emulsion engine</a> — Interactive equilateral pseudoternary phase diagram for SEDDS/SMEDDS microemulsions, Griffin Required HLB (RHLB) surfactant binary blending, Gibbs Critical Micelle Concentration (CMC) isotherms, Stokes' law creaming, and neonatal pulmonary surfactant mechanics.</li>
+        <li style="margin:0 0 6px"><a href="/tools/pharm-dissolution" style="font-weight:700">Dissolution profile kinetics &amp; FDA f1/f2 biowaiver</a> — USP &lt;711&gt; dissolution apparatus 1–4 profiles, Korsmeyer–Peppas power law diffusional release exponent, Higuchi square-root matrix kinetics, and FDA f1/f2 generic biowaiver similarity scoring.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Community Pharmacy &amp; Patient Care (5)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/comm-formulary" style="font-weight:700">Formulary &amp; copay tier tree</a> — Follow a medicine through the four insurance tiers with deductible, coinsurance, out-of-pocket maximum and generic substitution savings.</li>
+        <li style="margin:0 0 6px"><a href="/tools/comm-pillid" style="font-weight:700">Virtual pill identifier</a> — Filter eighteen teaching renders by shape, colour and imprint with high-resolution SVG inspection and clinical pearls.</li>
+        <li style="margin:0 0 6px"><a href="/tools/comm-rxdir" style="font-weight:700">Prescription directory &amp; openFDA NDC registry</a> — Search forty verified prescription formulations, query live national drug codes from the openFDA NDC API, and ingest custom formulations.</li>
+        <li style="margin:0 0 6px"><a href="/tools/comm-device" style="font-weight:700">Device technique checklists</a> — Train MDI, DPI, insulin pen, adrenaline auto-injector and subcutaneous injection step by step, with a live score and breath-hold timer.</li>
+        <li style="margin:0 0 6px"><a href="/tools/comm-adherence" style="font-weight:700">Medication adherence &amp; pillbox</a> — Drag medicines into morning/noon/evening/bedtime, build a colour-coded weekly pillbox, log doses and generate a routine sheet.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Molecular Docking &amp; Structure (1)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/dock-workbench" style="font-weight:700">Molecular docking workbench</a> — The DockFlow pipeline inside the suite: two inputs, receptor cleanup, AutoDock Vina scoring across nine modes and a live 3D complex.</li>
+    </ul>
+    <h3 style="font-size:15px;margin:18px 0 8px">Connected Sources &amp; Mathematical Verification (2)</h3>
+    <ul style="margin:0;padding-left:20px">
+        <li style="margin:0 0 6px"><a href="/tools/ref-sources" style="font-weight:700">Connected scientific sources directory</a> — Complete registry of 14 clinical and chemical data sources, authoritative pharmacopoeial repositories, and official API endpoints.</li>
+        <li style="margin:0 0 6px"><a href="/tools/ref-formulas" style="font-weight:700">Mathematical formula verifier &amp; proofs</a> — Interactive clinical formula test bench: Cockcroft–Gault, Rumack–Matthew, Prescott NAC, Alligation, Heckel compaction, Henderson–Hasselbalch, and step-by-step mathematical proofs.</li>
+    </ul>
+  </section>
+  <!-- tool-index:end -->
+
+  <section id="faq-static" aria-labelledby="faq-static-title" style="border-top:1px solid rgba(128,128,128,.25);padding:24px 20px 10px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.7">
+    <h2 id="faq-static-title" style="font-size:19px;margin:0 0 12px">Frequently asked questions</h2>
+    <dl style="margin:0;display:grid;gap:14px">
+      <div>
+        <dt style="font-weight:700">What is Pharmacy Interactive?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">Pharmacy Interactive is an all-in-one clinical pharmacology, pharmacokinetics, pharmaceutical compounding, and molecular docking suite running completely on-device in modern web browsers.</dd>
+      </div>
+      <div>
+        <dt style="font-weight:700">Are pharmaceutical and patient calculations sent to a remote server?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">No. All 40 tools execute client-side using deterministic mathematics, local differential equation solvers, and in-browser SMILES parsers. Zero patient or formulation data leaves the device.</dd>
+      </div>
+      <div>
+        <dt style="font-weight:700">How does the DockFlow molecular docking tool work?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">DockFlow automates Discovery Studio crystallographic cleaning, PyRx macromolecule grid configuration, and AutoDock Vina empirical free energy scoring with 3D WebGL complex visualization.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="about-static" aria-labelledby="about-static-title" style="border-top:1px solid rgba(128,128,128,.25);padding:28px 20px 10px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.75">
+    <h2 id="about-static-title" style="font-size:19px;margin:0 0 10px">Pharmacy Interactive — free clinical pharmacy &amp; molecular docking workbench</h2>
+    <p style="margin:0 0 12px">Pharmacy Interactive is a free, browser-based clinical pharmacology, pharmacokinetics and molecular docking workbench by Bhavik Sakarkar, a vibe coder and student developer, live on Cloudflare Pages at <a href="https://pharmacy-interactive.pages.dev">pharmacy-interactive.pages.dev</a>. Forty interactive tools run entirely on-device: every calculation, formula and structure stays inside the browser tab, with no upload, no account and no telemetry.</p>
+    <p style="margin:0 0 12px">Coverage spans pharmacokinetics and ADME profiling, Cockcroft-Gault renal clearance, two-compartment simulation, clinical toxicology (Rumack-Matthew, Prescott NAC), pharmacogenomics, compounding mathematics, USP &lt;711&gt; dissolution and f1/f2 biowaivers, drug-drug interaction networks, openFDA NDC lookup, and AutoDock Vina molecular docking in <a href="/dockflow">DockFlow</a>.</p>
+    <p style="margin:0;opacity:.85">Educational simulation only — verify every calculation independently. Built by <a href="https://bhavik-sakarkar-portfolio.pages.dev">Bhavik Sakarkar</a>.</p>
+  </section>
+
+  <footer class="made-by-footer" style="border-top:1px solid rgba(128,128,128,.25);background:rgba(128,128,128,.06);padding:18px 16px;text-align:center;font-size:12.5px;line-height:1.9">
+    <div>Made by <a href="https://bhavik-sakarkar-portfolio.pages.dev" style="font-weight:600;text-decoration:underline">Bhavik Sakarkar</a></div>
+    <div style="opacity:.85">
+      <a href="https://bhavik-sakarkar-portfolio.pages.dev" style="text-decoration:none">Go to Portfolio</a> ·
+      <a href="https://wa.me/919970135573" style="text-decoration:none">WhatsApp +91 99701 35573</a>
+    </div>
+  </footer>
 </body>
 </html>
