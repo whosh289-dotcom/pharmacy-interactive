@@ -1022,7 +1022,7 @@ function renderConnectedSources(root) {
           <button type="button" class="tag" data-filter="guidelines">Official Standards</button>
         </div>
         <div style="font-size:11px;color:#94a3b8">
-          Live query endpoints: <code>/api/fda/ndc</code> · <code>/api/fda/label</code> · <code>/api/compound</code>
+          Live query endpoints: <code>/api/fda/ndc</code> · <code>/api/fda/label</code> · <code>/api/pubchem</code> · <code>/api/ca/drug</code>
         </div>
       </div>
       <div id="refSourceList" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr));gap:12px"></div>
@@ -1286,7 +1286,7 @@ export default [
     icon: "📚",
     title: "Connected scientific sources directory",
     blurb:
-      "Complete registry of 14 clinical and chemical data sources, authoritative pharmacopoeial repositories, and official API endpoints.",
+      "Complete registry of 13 clinical and chemical data sources, 33 global regulatory authorities, and 3 live proxy API endpoints.",
     keywords:
       "sources references openfda pubchem drugbank chembl pdb rumack prescott cockcroft cpic clsi alligation autodock global fda ema mhra canada tga pmda cdsco anvisa nmpa regulator worldwide international",
     render: renderConnectedSources,

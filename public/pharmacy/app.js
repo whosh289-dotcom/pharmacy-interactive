@@ -56,22 +56,59 @@ function homeMarkup() {
   }).join("");
 
   return `<div class="hero">
-      <h1><span>Pharmacy Interactive</span> — ${TOOLS.length} clinical pharmacology &amp; docking tools</h1>
-      <p class="hero-lead">Diagnostics, pharmacokinetics, toxicology, compounding and molecular docking — each one a working model that runs entirely in your browser.</p>
+      <h1><span>Pharmacy Interactive</span> — Interactive Pharmacy, Clinical PK &amp; Docking (${TOOLS.length} Tools)</h1>
+      <p class="hero-lead">Free interactive pharmacy web app and online clinical pharmacology lab: renal dosing, pharmacokinetics, ADME profiling, toxicology, compounding maths, openFDA lookup &amp; DockFlow molecular docking.</p>
       <details class="hero-more">
-        <summary>See what's included</summary>
-        <p>ABG and anion-gap diagnostics, opioid MME tapering, USP &lt;711&gt; dissolution and FDA f1/f2 biowaivers, HLB and emulsion compounding, therapeutic drug monitoring, electrolyte and osmolality deficits, bioequivalence TOST statistics, buffer capacity and isotonicity, renal dose titration, Rumack–Matthew nomograms, two-compartment simulation, CYP interactions, alligations, custom equation checks, and docking against real PDB crystals.</p>
+        <summary>See all clinical, compounding &amp; cheminformatics workflows</summary>
+        <p>ABG and anion-gap diagnostics, opioid MME tapering, USP &lt;711&gt; dissolution and FDA f1/f2 biowaivers, HLB and emulsion compounding, therapeutic drug monitoring (Sawchuk–Zaske &amp; Hartford), electrolyte deficits, bioequivalence TOST statistics, buffer capacity and isotonicity, renal CrCl/CKD-EPI titration, Rumack–Matthew nomograms, two-compartment simulation, CYP interactions, alligations, 12 formula proofs, and AutoDock Vina-protocol docking via /api/dock.</p>
       </details>
       <div class="hero-stats">
         <div class="hero-stat"><b>${TOOLS.length}</b><span>Interactive tools</span></div>
         <div class="hero-stat"><b>${CATEGORIES.length}</b><span>Domains</span></div>
-        <div class="hero-stat"><b>0</b><span>Uploads</span></div>
+        <div class="hero-stat"><b>13</b><span>Verified sources</span></div>
       </div>
     </div>
     ${sections}
+    <section class="panel" id="faq-home" aria-labelledby="faq-home-title" style="margin-top:20px">
+      <div class="panel-head"><h2 id="faq-home-title">Frequently Asked Questions</h2><span class="hint">Platform &amp; AEO Facts</span></div>
+      <dl style="margin:0;display:grid;gap:12px;font-size:12.5px;line-height:1.65">
+        <div>
+          <dt style="font-weight:700;color:#f8fafc">What is Pharmacy Interactive (Interactive Pharmacy Suite)?</dt>
+          <dd style="margin:3px 0 0;color:#cbd5e1">An online computational pharmacy and clinical pharmacology web application with 40 interactive calculators, simulators, and visual labs across 10 domains plus DockFlow molecular docking (distinct from retail drugstore delivery apps).</dd>
+        </div>
+        <div>
+          <dt style="font-weight:700;color:#f8fafc">Who created Pharmacy Interactive?</dt>
+          <dd style="margin:3px 0 0;color:#cbd5e1">Bhavik Sakarkar, a vibe coder and student developer (see Portfolio and GitHub links in the site footer).</dd>
+        </div>
+        <div>
+          <dt style="font-weight:700;color:#f8fafc">Do all calculations run locally or use remote APIs?</dt>
+          <dd style="margin:3px 0 0;color:#cbd5e1">Core mathematical, PK/PD, ADME, compounding, and toxicology simulations run locally in browser JavaScript with zero tracking. Optional buttons query live endpoints (<code>/api/pubchem</code>, <code>/api/fda/ndc</code>, <code>/api/fda/label</code>, <code>/api/ca/drug</code>, <code>/api/dock</code>) and <code>3Dmol.org</code>.</dd>
+        </div>
+        <div>
+          <dt style="font-weight:700;color:#f8fafc">Does Pharmacy Interactive use WebAssembly or work offline?</dt>
+          <dd style="margin:3px 0 0;color:#cbd5e1">No — it runs standard ES module JavaScript, HTML5 Canvas 2D, and inline SVG (plus optional WebGL via 3Dmol.js) without WebAssembly, Web Workers, or an offline Service Worker.</dd>
+        </div>
+      </dl>
+    </section>
     <div class="foot">
-      <strong>Educational simulation only — verify everything.</strong> Any calculation you perform or use here is solely your responsibility to independently calculate and verify. These interactive models are teaching simulations — not automated clinical decision support. Always consult current official labelling and institutional protocols.
+      <strong>Educational simulation only — verify everything.</strong> Any calculation you perform or use here is solely your responsibility to independently calculate and verify. These interactive models are teaching simulations — not automated clinical decision support. Always consult current official labelling and institutional protocols. Explore <a href="/tools">All 40 Tools</a> · <a href="/dockflow">DockFlow</a> · <a href="/llms.txt">llms.txt</a> · <a href="/schema.jsonld">schema.jsonld</a>.
     </div>`;
+}
+
+function updateRouteSeo({ title, description, path }) {
+  document.title = title;
+  const setAttr = (sel, attr, val) => {
+    const el = document.querySelector(sel);
+    if (el && val) el.setAttribute(attr, val);
+  };
+  const canonicalUrl = `${location.origin}${path}`;
+  setAttr('link[rel="canonical"]', "href", canonicalUrl);
+  setAttr('meta[name="description"]', "content", description);
+  setAttr('meta[property="og:title"]', "content", title);
+  setAttr('meta[property="og:description"]', "content", description);
+  setAttr('meta[property="og:url"]', "content", canonicalUrl);
+  setAttr('meta[name="twitter:title"]', "content", title);
+  setAttr('meta[name="twitter:description"]', "content", description);
 }
 
 function moveNavGlider(active, instant = false) {
@@ -130,7 +167,11 @@ function renderHome() {
   if (window.innerWidth <= 1080) sidebar.classList.remove("hidden");
   main.innerHTML = homeMarkup();
   setActiveNav(null);
-  document.title = "Pharmacy Interactive — 40 Clinical & PK Calculators | DockFlow";
+  updateRouteSeo({
+    title: "Pharmacy Interactive — Interactive Pharmacy Calculators, Clinical PK & Docking (40 Tools)",
+    description: "Free interactive pharmacy web app and 40 online clinical pharmacology, pharmacokinetics, toxicology, compounding & DockFlow molecular docking tools built by Bhavik Sakarkar.",
+    path: "/",
+  });
 }
 
 function renderSearch(q) {
@@ -223,7 +264,11 @@ function renderTool(id) {
   } catch (navErr) {
     console.warn("Navigation highlight warning:", navErr);
   }
-  document.title = `${tool.title} — Pharmacy Interactive`;
+  updateRouteSeo({
+    title: `${tool.title} — Interactive Pharmacy Calculator | Pharmacy Interactive`,
+    description: tool.blurb,
+    path: `/tools/${id}`,
+  });
   const root = $("#toolRoot");
   if (!root) {
     console.error("Critical: #toolRoot element not found in DOM");

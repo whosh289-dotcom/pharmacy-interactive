@@ -123,13 +123,40 @@ const drawPiCanvas = (canvas, p) => {
   ctx.strokeRect(cx - 65, cy - 45, 130, 90);
   ctx.setLineDash([]);
 
+  const traceRoundedRect = (c, x, y, width, height, radius) => {
+    if (typeof c.roundRect === "function") {
+      c.roundRect(x, y, width, height, radius);
+      return;
+    }
+    const r = Math.min(radius, width / 2, height / 2);
+    c.moveTo(x + r, y);
+    c.lineTo(x + width - r, y);
+    if (typeof c.quadraticCurveTo === "function") {
+      c.quadraticCurveTo(x + width, y, x + width, y + r);
+      c.lineTo(x + width, y + height - r);
+      c.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      c.lineTo(x + r, y + height);
+      c.quadraticCurveTo(x, y + height, x, y + height - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+    } else {
+      c.lineTo(x + width, y + r);
+      c.lineTo(x + width, y + height - r);
+      c.lineTo(x + width - r, y + height);
+      c.lineTo(x + r, y + height);
+      c.lineTo(x, y + height - r);
+      c.lineTo(x, y + r);
+    }
+    c.closePath();
+  };
+
   ctx.beginPath();
   if (p.shape === "round") {
     ctx.arc(cx, cy, 40, 0, Math.PI * 2);
   } else if (p.shape === "capsule" || p.shape === "oval") {
-    ctx.roundRect(cx - 50, cy - 25, 100, 50, 25);
+    traceRoundedRect(ctx, cx - 50, cy - 25, 100, 50, 25);
   } else {
-    ctx.roundRect(cx - 45, cy - 35, 90, 70, 10);
+    traceRoundedRect(ctx, cx - 45, cy - 35, 90, 70, 10);
   }
   ctx.fillStyle = p.hex ? p.hex + "33" : "rgba(56, 189, 248, 0.2)";
   ctx.fill();
@@ -457,7 +484,6 @@ function formulary(root) {
   </div>`;
 
   const render = () => {
-    drawAdCanvas(root.querySelector("#adCanvas"), 88);
     const key = value(root, "fmDrug");
     const isCustom = key === "custom";
     const customWrap = root.querySelector("#fmCustomWrap");
@@ -559,6 +585,8 @@ function formulary(root) {
           : ""
       }
       <p class="note">Deductibles, coinsurance, tier exceptions and manufacturer programmes all interact. This is a teaching model of a typical commercial plan, not any specific contract.</p>`;
+
+    drawFoCanvas(root.querySelector("#fmCanvas"), drug.tier, finalPatient, allowed, 0);
   };
 
   ["fmDrug", "fmDeduct", "fmOopMax", "fmYtd", "fmGenericOk", "fmAssist", "fmCustomDrugName", "fmCustomTier", "fmCustomCash"].forEach((id) => {
@@ -763,10 +791,6 @@ function pillIdentifier(root) {
   let shape = "all";
   let color = "all";
   let query = "";
-  bindStructureUpload(root, "piStruct", (enriched) => {
-    const cardEl = root.querySelector("#piStructCard");
-    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
-  });
 
   root.innerHTML = `<div class="stack">
     <div class="panel">
@@ -804,6 +828,11 @@ function pillIdentifier(root) {
     </div>
     <p class="note" style="max-width:900px">Pill images here are illustrative renders, not photographs — never identify a medicine from appearance alone. Confirm with the original container, the prescription label, or a pharmacist using an authoritative imprint database before administration.</p>
   </div>`;
+
+  bindStructureUpload(root, "piStruct", (enriched) => {
+    const cardEl = root.querySelector("#piStructCard");
+    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
+  });
 
   const shapes = ["all", "round", "oval", "capsule", "rectangle"];
   const colors = ["all", "white", "yellow", "blue", "pink", "orange", "green"];
@@ -874,6 +903,7 @@ function pillIdentifier(root) {
   const showPillDetail = (p) => {
     if (!p) return;
     currentSelectedPill = p;
+    drawPiCanvas(root.querySelector("#piCanvas"), p);
     root.querySelector("#piDetail").innerHTML = `
       <div style="display:flex;justify-content:center;margin-bottom:12px">${pillSvg(p, 120)}</div>
       <div style="text-align:center;margin-bottom:12px">
@@ -912,7 +942,7 @@ function pillIdentifier(root) {
 
         let pcInfo = null;
         try {
-          const pcRes = await fetch(`/api/compound?name=${encodeURIComponent(p.drug)}`);
+          const pcRes = await fetch(`/api/pubchem?name=${encodeURIComponent(p.drug)}`);
           if (pcRes.ok) {
             const d = await pcRes.json();
             if (d.success) pcInfo = d;
@@ -949,10 +979,6 @@ function pillIdentifier(root) {
 
 function prescriptionDirectory(root) {
   const products = PRESCRIPTIONS.slice().sort((a, b) => a.generic.localeCompare(b.generic));
-  bindStructureUpload(root, "rxStruct", (enriched) => {
-    const cardEl = root.querySelector("#rxStructCard");
-    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
-  });
 
   root.innerHTML = `<div class="stack">
     <div class="panel">
@@ -1002,6 +1028,11 @@ function prescriptionDirectory(root) {
       <p class="note">Verified real-world FDA labeler products from the ${PRESCRIPTION_SOURCE.name} (data updated ${PRESCRIPTION_SOURCE.updated}; fetched ${PRESCRIPTION_SOURCE.fetched}) plus live queries to the official U.S. FDA openFDA NDC database API.</p>
     </div>
   </div>`;
+
+  bindStructureUpload(root, "rxStruct", (enriched) => {
+    const cardEl = root.querySelector("#rxStructCard");
+    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
+  });
 
   const rxInput = root.querySelector("#rxSearch");
   const rxList = root.querySelector("#rxList");
@@ -1058,6 +1089,8 @@ function prescriptionDirectory(root) {
         if (match) selectProduct(match);
       });
     });
+
+    drawRxCanvas(root.querySelector("#rxCanvas"), hits.length ? hits : products);
   };
 
   rxInput?.addEventListener("input", renderProducts);
@@ -1211,10 +1244,6 @@ const DEVICES = {
 
 function deviceTechnique(root) {
   let key = "mdi";
-  bindStructureUpload(root, "dvStruct", (enriched) => {
-    const cardEl = root.querySelector("#dvStructCard");
-    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
-  });
   let checked = new Set();
   let timerId = null;
 
@@ -1269,6 +1298,11 @@ function deviceTechnique(root) {
     </div>
   </div>`;
 
+  bindStructureUpload(root, "dvStruct", (enriched) => {
+    const cardEl = root.querySelector("#dvStructCard");
+    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
+  });
+
   const render = () => {
     const device = DEVICES[key];
     const total = device.steps.length;
@@ -1318,6 +1352,7 @@ function deviceTechnique(root) {
       </div>
       ${missing.length ? `<p class="note warn">Missing: ${missing.slice(0, 3).join("<br>")}${missing.length > 3 ? "<br>…" : ""}</p>` : `<p class="note good">All essential steps covered — schedule a follow-up demonstration at the next refill.</p>`}`;
     root.querySelector("#dvNote").textContent = device.note;
+    drawDvCanvas(root.querySelector("#dvCanvas"), key, 60);
   };
 
   const stopTimer = () => {
@@ -1604,6 +1639,7 @@ function adherencePillbox(root) {
       ${maxPerDay >= 5 ? '<p class="note warn">Five or more medicines at one time point — pill burden this high predicts non-adherence. Ask about simplifying.</p>' : ""}
       ${duplicateAcb ? '<p class="note">Apixaban plus regular paracetamol is fine, but check all analgesic sources for hidden paracetamol.</p>' : ""}
       <p class="note">Scheduling helps: pair doses with fixed daily anchors (breakfast, brushing teeth), use a single pharmacy, and review the list at every transition of care.</p>`;
+    drawAdCanvas(root.querySelector("#adhCanvas"), adherence);
   };
 
   root.querySelector("#adhAddCustomBtn")?.addEventListener("click", () => {

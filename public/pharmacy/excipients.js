@@ -1142,6 +1142,9 @@ export function renderExcipientTool(root) {
     }
   };
 
+  let apiUploadStatusHtml = "";
+  let excUploadStatusHtml = "";
+
   const renderPairView = (container) => {
     const apiObj = API_PRESETS[selectedApiId] || API_PRESETS.fluoxetine;
     const excObj = EXCIPIENTS_DATA[selectedExcId] || EXCIPIENTS_DATA.lactose_mono;
@@ -1350,7 +1353,13 @@ export function renderExcipientTool(root) {
     // Structure Upload Binders
     drawExcRadar(container.querySelector("#excCanvas"), excObj, apiObj, result.status);
 
+    const apiStEl = container.querySelector("#excApiStructStatus");
+    if (apiStEl && apiUploadStatusHtml) apiStEl.innerHTML = apiUploadStatusHtml;
+    const excStEl = container.querySelector("#excExcipientStructStatus");
+    if (excStEl && excUploadStatusHtml) excStEl.innerHTML = excUploadStatusHtml;
+
     bindStructureUpload(container, "excApiStruct", (enriched) => {
+      apiUploadStatusHtml = `<span style="color:#34d399">✓ Ingested API: <strong>${esc(enriched.name || "Custom Molecule")}</strong></span>`;
       const k = enriched.key;
       if (k && API_PRESETS[k]) {
         selectedApiId = k;
@@ -1381,6 +1390,7 @@ export function renderExcipientTool(root) {
     });
 
     bindStructureUpload(container, "excExcipientStruct", (enriched) => {
+      excUploadStatusHtml = `<span style="color:#34d399">✓ Ingested Excipient: <strong>${esc(enriched.name || "Custom Excipient")}</strong></span>`;
       const k = enriched.key;
       if (k && EXCIPIENTS_DATA[k]) {
         selectedExcId = k;

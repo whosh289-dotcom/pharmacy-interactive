@@ -1087,7 +1087,7 @@ export default [
     icon: "☣️",
     title: "Antidote mapping dashboard",
     blurb:
-      "Twenty-one toxins and toxidromes mapped to the right antidote, exact dose, mechanism and the trap that catches people out.",
+      "Twenty-two toxins and toxidromes mapped to the right antidote, exact dose, mechanism and the trap that catches people out.",
     keywords: "antidote poisoning overdose naloxone n-acetylcysteine atropine deferoxamine fomepizole toxidrome",
     render: antidoteMap,
   },

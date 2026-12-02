@@ -1,123 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>DockFlow — AutoDock Vina Docking Workbench &amp; PyRx Setup</title>
-  <meta content="Molecular docking workbench — Automated Discovery Studio receptor cleaning, PyRx macromolecule setup, and AutoDock Vina empirical free energy scoring." name="description"/>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DockFlow — AutoDock Vina Molecular Docking Workbench | Pharmacy Interactive</title>
+  <meta name="description" content="DockFlow molecular docking workbench by Bhavik Sakarkar — automated Discovery Studio receptor cleaning, PyRx grid setup, /api/dock Vina-protocol scoring, and 3Dmol.js visualization." />
+  <meta name="author" content="Bhavik Sakarkar" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://pharmacy-interactive.pages.dev/dockflow" />
   <meta name="google-site-verification" content="aSH94K901T9yxSxHWnoP88D_exEuAlXMi2A6PLlMqo0" />
   <meta name="google-site-verification" content="K2iOdhhxbD46DTYmcah63XfYKlZEsbhFY-d0JGiNsdU" />
   <meta name="google-site-verification" content="y3AhwapDh_X-M0__tnlQNungG0NIlCqY4Yb3Hijxhqk" />
   <meta name="msvalidate.01" content="298B68D4FEB19B871DB381DC1884545B" />
-  <link href="/favicon.png" rel="icon" type="image/png"/>
-  <link href="/icon.png" rel="apple-touch-icon"/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="Pharmacy Interactive"/>
-  <meta property="og:title" content="DockFlow — AutoDock Vina Molecular Docking Workbench | Pharmacy Interactive"/>
-  <meta property="og:description" content="Automated Discovery Studio receptor cleaning, PyRx ligand preparation, and AutoDock Vina scoring with 3D complex visualization."/>
-  <meta property="og:url" content="https://pharmacy-interactive.pages.dev/dockflow"/>
-  <meta property="og:image" content="https://pharmacy-interactive.pages.dev/og-image.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="Pharmacy Interactive & DockFlow Molecular Docking"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="DockFlow — Molecular Docking Workbench | Pharmacy Interactive"/>
-  <meta name="twitter:description" content="Automated Discovery Studio receptor cleaning & AutoDock Vina docking engine."/>
-  <meta name="twitter:image" content="https://pharmacy-interactive.pages.dev/og-image.png"/>
-  <meta name="twitter:creator" content="@whosh289"/>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="alternate" type="text/plain" title="LLMs Context" href="/llms.txt" />
+  <link rel="alternate" type="text/plain" title="LLMs Full Corpus" href="/llms-full.txt" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pharmacy Interactive" />
+  <meta property="og:title" content="DockFlow — AutoDock Vina Molecular Docking Workbench | Pharmacy Interactive" />
+  <meta property="og:description" content="Automated Discovery Studio receptor preparation, PyRx grid configuration, and AutoDock Vina free-energy scoring with 3Dmol.js complex visualization." />
+  <meta property="og:url" content="https://pharmacy-interactive.pages.dev/dockflow" />
+  <meta property="og:image" content="https://pharmacy-interactive.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="DockFlow Molecular Docking Workbench — Pharmacy Interactive" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DockFlow — Molecular Docking Workbench | Pharmacy Interactive" />
+  <meta name="twitter:description" content="Discovery Studio receptor cleaning, PyRx grid box configuration, and AutoDock Vina scoring with 3Dmol.js visualization." />
+  <meta name="twitter:image" content="https://pharmacy-interactive.pages.dev/og-image.png" />
   <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
   <script crossorigin src="/assets/index-BYZ5Ot5i.js" type="module"></script>
-  <link crossorigin href="/assets/index-Blcfift9.css" rel="stylesheet"/>
+  <link crossorigin href="/assets/index-Blcfift9.css" rel="stylesheet" />
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebApplication",
-      "@id": "https://pharmacy-interactive.pages.dev/#app",
-      "name": "Pharmacy Interactive",
-      "url": "https://pharmacy-interactive.pages.dev/",
-      "description": "40 interactive simulations, calculators and clinical decision tools spanning pharmacokinetics, pharmacology, clinical pharmacy, pharmacogenomics, toxicology, compounding maths, and molecular docking.",
-      "applicationCategory": "HealthApplication",
-      "operatingSystem": "All modern browsers",
-      "browserRequirements": "Requires JavaScript. Requires HTML5.",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "author": {
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
         "@type": "Person",
+        "@id": "https://pharmacy-interactive.pages.dev/#person",
         "name": "Bhavik Sakarkar",
-        "url": "https://bhavik-sakarkar-portfolio.pages.dev"
+        "description": "Vibe coder and student developer",
+        "url": "https://bhavik-sakarkar-portfolio.pages.dev",
+        "sameAs": [
+          "https://bhavik-sakarkar-portfolio.pages.dev",
+          "https://github.com/whosh289-dotcom",
+          "https://github.com/whosh289-dotcom/pharmacy-interactive"
+        ]
       },
-      "featureList": [
-        "Cockcroft-Gault Renal Clearance & Sarcopenia Adjustments",
-        "Two-Compartment Pharmacokinetics ODE Simulation",
-        "Rumack-Matthew Paracetamol Toxicity & Prescott NAC Infusion Calculator",
-        "SwissADME Lipinski Rule of 5 & BOILED-Egg BBB Penetration",
-        "DockFlow AutoDock Vina Molecular Docking & 3D Complex Assembly",
-        "Pharmaceutical Compounding Alligation Alternate & Heckel Tablet Compaction",
-        "Drug-Drug Interactions & Drug-Excipient Incompatibility Engine",
-        "OpenFDA NDC Directory Prescription Explorer with 40 Monographed Products"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://pharmacy-interactive.pages.dev/#website",
-      "url": "https://pharmacy-interactive.pages.dev/",
-      "name": "Pharmacy Interactive",
-      "description": "Educational Clinical Pharmacology & Drug Discovery Workbench",
-      "publisher": {
-        "@type": "Person",
-        "name": "Bhavik Sakarkar"
+      {
+        "@type": "WebSite",
+        "@id": "https://pharmacy-interactive.pages.dev/#website",
+        "url": "https://pharmacy-interactive.pages.dev/",
+        "name": "Pharmacy Interactive",
+        "description": "Clinical pharmacology, pharmacokinetics, compounding, and molecular docking suite",
+        "publisher": { "@id": "https://pharmacy-interactive.pages.dev/#person" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://pharmacy-interactive.pages.dev/dockflow#app",
+        "name": "DockFlow Molecular Docking Workbench",
+        "url": "https://pharmacy-interactive.pages.dev/dockflow",
+        "image": "https://pharmacy-interactive.pages.dev/og-image.png",
+        "description": "Web-based molecular docking workbench automating Discovery Studio crystallographic water/heteroatom preparation, PyRx search grid setup, 9-mode Vina-protocol affinity scoring via /api/dock, and 3Dmol.js complex rendering.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "All modern browsers",
+        "browserRequirements": "Requires JavaScript and WebGL for 3Dmol.js viewing.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": { "@id": "https://pharmacy-interactive.pages.dev/#person" },
+        "isPartOf": { "@id": "https://pharmacy-interactive.pages.dev/#website" },
+        "featureList": [
+          "Receptor PDB preparation (strip crystallographic waters and optional cofactors)",
+          "Sample receptors including HIV-1 Protease (1HSG) and SARS-CoV-2 Mpro (6LU7) plus RCSB lookup",
+          "SMILES/SDF/MOL2 ligand ingestion and PubChem lookup",
+          "Configurable PyRx grid center, box dimensions, and exhaustiveness",
+          "9-mode binding affinity (kcal/mol) & RMSD scoring via POST /api/dock",
+          "Interactive 3Dmol.js WebGL receptor-ligand visualization and docked PDB download"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://pharmacy-interactive.pages.dev/dockflow#webpage",
+        "url": "https://pharmacy-interactive.pages.dev/dockflow",
+        "name": "DockFlow — AutoDock Vina Molecular Docking Workbench",
+        "description": "Automated Discovery Studio receptor cleaning, PyRx grid setup, and AutoDock Vina affinity scoring on Pharmacy Interactive.",
+        "isPartOf": { "@id": "https://pharmacy-interactive.pages.dev/#website" },
+        "mainEntity": { "@id": "https://pharmacy-interactive.pages.dev/dockflow#app" },
+        "author": { "@id": "https://pharmacy-interactive.pages.dev/#person" },
+        "dateModified": "2026-12-02"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://pharmacy-interactive.pages.dev/dockflow#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Pharmacy Interactive",
+            "item": "https://pharmacy-interactive.pages.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "DockFlow Workbench",
+            "item": "https://pharmacy-interactive.pages.dev/dockflow"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://pharmacy-interactive.pages.dev/dockflow#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does DockFlow do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DockFlow automates macromolecule preparation (stripping crystallographic water molecules and non-cofactor heteroatoms), SMILES/structure ligand setup, PyRx binding-pocket grid configuration, 9-mode AutoDock Vina-protocol scoring via /api/dock, and interactive 3Dmol.js WebGL complex visualization."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which sample protein targets and inputs are supported in DockFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DockFlow includes sample crystal structures such as HIV-1 Protease (1HSG) and SARS-CoV-2 Main Protease (6LU7), accepts custom PDB uploads or RCSB PDB ID lookups, and ingests ligands via SMILES strings or PubChem compound lookup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does DockFlow run locally or call backend APIs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Interface setup and exported PDB downloads run in the browser, while the docking scoring step posts receptor PDB text and ligand parameters to Pharmacy Interactive's Cloudflare Worker /api/dock endpoint, and 3D viewing loads 3Dmol.js from 3Dmol.org."
+            }
+          }
+        ]
       }
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://pharmacy-interactive.pages.dev/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Pharmacy Interactive?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pharmacy Interactive is an all-in-one clinical pharmacology, pharmacokinetics, pharmaceutical compounding, and molecular docking suite running completely on-device in modern web browsers."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Are pharmaceutical and patient calculations sent to a remote server?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. All 40 tools execute client-side using deterministic mathematics, local differential equation solvers, and in-browser SMILES parsers. Zero patient or formulation data leaves the device."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How does the DockFlow molecular docking tool work?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "DockFlow automates Discovery Studio crystallographic cleaning, PyRx macromolecule grid configuration, and AutoDock Vina empirical free energy scoring with 3D WebGL complex visualization."
-          }
-        }
-      ]
-    }
-  ]
-}
-</script>
- </head>
- <body>
+    ]
+  }
+  </script>
+</head>
+<body>
   <div id="root"></div>
   <section id="dockflow-static" aria-labelledby="dockflow-static-title" style="max-width:860px;margin:0 auto;padding:32px 20px 96px;font-size:14px;line-height:1.75">
-   <h1 id="dockflow-static-title" style="font-size:22px;margin:0 0 10px">DockFlow — in-browser molecular docking workbench</h1>
-   <p style="margin:0 0 12px">DockFlow is the molecular docking workbench inside <a href="https://pharmacy-interactive.pages.dev/">Pharmacy Interactive</a>, a free clinical pharmacology suite by Bhavik Sakarkar, a vibe coder and student developer. It runs the AutoDock Vina pipeline entirely inside the browser tab: receptor cleanup, grid-box setup and scoring all happen on-device, so no structure or ligand file is ever uploaded.</p>
-   <p style="margin:0 0 12px">The workflow follows the familiar command-line pipeline. A receptor PDB is cleaned of crystallographic waters and heteroatoms, the search space is defined from the ligand or binding site, and AutoDock Vina scores poses across nine modes. Results are visualised as a live 3D complex in WebGL, with per-mode affinity, RMSD and interacting residues listed alongside the structure.</p>
-   <p style="margin:0 0 12px">It is intended for teaching, method demonstration and exploratory work. Docking scores are approximations of binding free energy and require independent verification.</p>
-   <p style="margin:0;opacity:.85">Built by <a href="https://bhavik-sakarkar-portfolio.pages.dev">Bhavik Sakarkar</a>. Open the full suite at <a href="https://pharmacy-interactive.pages.dev/">pharmacy-interactive.pages.dev</a> or launch <a href="/tools/dock-workbench">Molecular docking workbench</a>.</p>
+    <h1 id="dockflow-static-title" style="font-size:22px;margin:0 0 10px">DockFlow — AutoDock Vina Molecular Docking Workbench</h1>
+    <p style="margin:0 0 12px">Built by <a href="https://bhavik-sakarkar-portfolio.pages.dev">Bhavik Sakarkar</a> (vibe coder and student developer) as the dedicated structural docking studio of <a href="/">Pharmacy Interactive</a>, hosted on Cloudflare Pages at <code>https://pharmacy-interactive.pages.dev/dockflow</code>.</p>
+    <p style="margin:0 0 16px">Configure target macromolecules (<code>1HSG</code> HIV-1 protease, <code>6LU7</code> SARS-CoV-2 main protease, custom <code>.pdb</code> files, or RCSB IDs), strip waters/heteroatoms, ingest ligands by SMILES or PubChem lookup, tune PyRx grid coordinates, score 9 binding modes via <code>POST /api/dock</code>, and inspect or download the complex in <code>3Dmol.js</code>.</p>
+
+    <h2 style="font-size:17px;margin:18px 0 10px">DockFlow Frequently Asked Questions</h2>
+    <dl style="margin:0;display:grid;gap:12px">
+      <div>
+        <dt style="font-weight:700">What does DockFlow do?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">DockFlow automates macromolecule preparation (stripping crystallographic water molecules and non-cofactor heteroatoms), SMILES/structure ligand setup, PyRx binding-pocket grid configuration, 9-mode AutoDock Vina-protocol scoring via <code>/api/dock</code>, and interactive <code>3Dmol.js</code> WebGL complex visualization.</dd>
+      </div>
+      <div>
+        <dt style="font-weight:700">Which sample protein targets and inputs are supported in DockFlow?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">DockFlow includes sample crystal structures such as HIV-1 Protease (1HSG) and SARS-CoV-2 Main Protease (6LU7), accepts custom PDB uploads or RCSB PDB ID lookups, and ingests ligands via SMILES strings or PubChem compound lookup.</dd>
+      </div>
+      <div>
+        <dt style="font-weight:700">Does DockFlow run locally or call backend APIs?</dt>
+        <dd style="margin:4px 0 0;opacity:.9">Interface setup and exported PDB downloads run in the browser, while the docking scoring step posts receptor PDB text and ligand parameters to Pharmacy Interactive's Cloudflare Worker <code>/api/dock</code> endpoint, and 3D viewing loads <code>3Dmol.js</code> from <code>3Dmol.org</code>.</dd>
+      </div>
+    </dl>
+    <p style="margin:18px 0 0;opacity:.85">Educational and computational simulation only — verify docking hypotheses with experimental assays. Explore all <a href="/">40 Pharmacy Interactive tools</a>, <a href="/llms.txt">llms.txt</a>, and <a href="/tools/dock-workbench">Embedded Docking Workbench</a>.</p>
   </section>
   <a href="/" aria-label="Open Pharmacy Interactive" style="position:fixed;right:18px;bottom:18px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius: 0;background:linear-gradient(100deg,#b02546,#7a1730 70%);color:#fff;font:600 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-decoration:none;box-shadow:0 10px 30px -10px rgba(237, 69, 111,.85),inset 0 1px 0 rgba(255,255,255,.22)"><img src="/icon.png" width="18" height="18" alt="Pharmacy Interactive" style="display:block" /> Pharmacy Interactive<span style="opacity:.72;font-weight:400">40 tools</span></a>
- </body>
+</body>
 </html>

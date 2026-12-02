@@ -2203,7 +2203,7 @@ const drawIvCanvas = (canvas) => {
   }
 };
 
-const drawAbCanvas = (canvas) => {
+const drawAbCanvas = (canvas, ranked) => {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -2213,20 +2213,27 @@ const drawAbCanvas = (canvas) => {
   const h = 180;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
+  ctx.resetTransform?.();
+  ctx.scale?.(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
   const pad = { top: 25, bottom: 35, left: 45, right: 20 };
   const chartW = w - pad.left - pad.right;
   const chartH = h - pad.top - pad.bottom;
 
-  const abx = [
-    { name: "Cefepime", pct: 90, col: "#34d399" },
-    { name: "Meropenem", pct: 98, col: "#34d399" },
-    { name: "Cipro", pct: 72, col: "#fbbf24" },
-    { name: "Gentamicin", pct: 85, col: "#34d399" },
-    { name: "Ampicillin", pct: 40, col: "#fb7185" },
-  ];
+  const abx = Array.isArray(ranked) && ranked.length
+    ? ranked.slice(0, 6).map((r) => ({
+        name: String(r.ab || "").split("/")[0].split(" ")[0].slice(0, 9),
+        pct: clamp(num(r.v, 0), 0, 100),
+        col: r.v >= 80 ? "#34d399" : r.v >= 60 ? "#fbbf24" : "#fb7185",
+      }))
+    : [
+        { name: "Cefepime", pct: 90, col: "#34d399" },
+        { name: "Meropenem", pct: 98, col: "#34d399" },
+        { name: "Cipro", pct: 72, col: "#fbbf24" },
+        { name: "Gentamicin", pct: 85, col: "#34d399" },
+        { name: "Ampicillin", pct: 40, col: "#fb7185" },
+      ];
   const barW = Math.min(42, chartW / abx.length - 10);
 
   ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
@@ -3035,6 +3042,7 @@ function antibiogram(root) {
       best.v >= 80 ? `${best.ab} is the best local empiric choice` : "No agent reaches 80% coverage",
       `${org}: top agent ${best.ab} at ${best.v}% susceptible${best.v < 80 ? " — escalate or use combination therapy" : ""}`
     );
+    drawAbCanvas(root.querySelector("#abCanvas"), ranked);
   };
 
   root.querySelector("#abAddCustomBtn")?.addEventListener("click", () => {

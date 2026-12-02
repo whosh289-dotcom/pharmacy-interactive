@@ -750,9 +750,9 @@ function halfLife(root) {
         smiles: enriched.smiles,
       };
       if (presetSelect) presetSelect.value = "custom";
-      applyDrugPreset(currentDrug);
       if (drugCard) drugCard.innerHTML = renderDrugCard(currentDrug);
-      updateChart();
+      updateOrganBanner();
+      draw();
     }
   });
 
@@ -1004,6 +1004,8 @@ function firstPass(root) {
       (eh >= 0.70
         ? "High extraction drugs (Eh ≥ 0.7) have flow-dependent clearance; systemic exposure is heavily influenced by portocaval shunting and cardiac output."
         : "Low extraction drugs (Eh &lt; 0.3) have capacity-dependent clearance; systemic exposure is insensitive to blood flow but sensitive to CYP induction/inhibition and protein binding.");
+
+    drawFpCanvas(root.querySelector("#fpCanvas"), fa, eg, eh, F);
   };
 
   const setSlider = (id, v) => {
@@ -1344,11 +1346,11 @@ function cypInteraction(root) {
       let r;
       if (direction === "down") {
         const ramp = 1 - Math.exp((-LN2 * t) / onsetTau);
-        const fold = 1 + (p.potency - 1) * exp * ramp;
+        const fold = 1 + (effPotency - 1) * exp * ramp;
         r = 1 / (1 + fm * (fold - 1));
       } else if (direction === "up") {
         const ramp = 1 - Math.exp((-LN2 * t) / onsetTau);
-        const ik = p.potency * exp * ramp;
+        const ik = effPotency * exp * ramp;
         r = 1 / (fm / (1 + ik) + (1 - fm));
       } else {
         r = 1;
@@ -1422,10 +1424,10 @@ function cypInteraction(root) {
 
     let math = "";
     if (sameEnzyme && p.kind === "inhibitor") {
-      const ik = p.potency * exp;
+      const ik = effPotency * exp;
       math = `AUC<sub>i</sub>/AUC = 1 / [ f<sub>m</sub>/(1 + I/K<sub>i</sub>) + (1 − f<sub>m</sub>) ] = 1 / [ ${fm}/(1 + ${fmt(ik, 1)}) + ${fmt(1 - fm, 2)} ] = <b>${fmt(ratio, 2)}×</b>.`;
     } else if (sameEnzyme) {
-      math = `Induction multiplies intrinsic clearance: AUC ratio = 1 / [1 + f<sub>m</sub>(fold − 1)] = 1 / [1 + ${fm}(${fmt(p.potency * exp, 1)} − 1)] = <b>${fmt(ratio, 2)}×</b>.`;
+      math = `Induction multiplies intrinsic clearance: AUC ratio = 1 / [1 + f<sub>m</sub>(fold − 1)] = 1 / [1 + ${fm}(${fmt(effPotency * exp, 1)} − 1)] = <b>${fmt(ratio, 2)}×</b>.`;
     } else {
       math = "Because the two drugs act on different enzymes, the modelled AUC ratio is 1.00× — a reminder that not every co-prescription is an interaction.";
     }

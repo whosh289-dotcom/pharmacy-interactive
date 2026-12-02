@@ -1,102 +1,188 @@
-# Pharmacy Interactive & DockFlow — Full Technical & Clinical Documentation
+# Pharmacy Interactive (Interactive Pharmacy) — Complete Technical & Clinical AI Reference
 
-> Comprehensive clinical pharmacology, pharmacokinetics, pharmaceutical compounding, and computational molecular docking suite. Running 100% on-device inside modern web browsers with zero telemetry and zero server uploads.
-
-Author: Bhavik Sakarkar (GitHub: https://github.com/whosh289-dotcom | Portfolio: https://bhavik-sakarkar-portfolio.pages.dev)
-Primary Domain: https://pharmacy-interactive.pages.dev
-Docking Workbench: https://pharmacy-interactive.pages.dev/dockflow
+This document provides the complete, factually verified specification for **Pharmacy Interactive** (`https://pharmacy-interactive.pages.dev`, also searched as **Interactive Pharmacy**), a free online clinical pharmacology, pharmacokinetics, toxicology, pharmacogenomics, pharmaceutics compounding, and molecular docking software suite developed by **Bhavik Sakarkar**, a vibe coder and student developer ([Portfolio](https://bhavik-sakarkar-portfolio.pages.dev), [GitHub](https://github.com/whosh289-dotcom/pharmacy-interactive)). Distinct from brick-and-mortar retail medicine delivery drugstores, Pharmacy Interactive provides 40 browser-based interactive pharmacy calculators, differential-equation PK models, and structural docking workflows.
 
 ---
 
-## 1. System Overview & Architecture
+## 1. System Architecture, Execution Model & Privacy Boundaries
 
-Pharmacy Interactive is an integrated pharmaceutical intelligence suite containing 40 interactive clinical calculators, mathematical simulation engines, and drug discovery workflows. Built entirely on client-side web technologies (ESM modules, WebGL, Web Workers, and WebAssembly), the application performs all calculations locally in browser memory.
+Pharmacy Interactive is hosted on **Cloudflare Pages** using static ES modules and a **TypeScript Cloudflare Worker** backend (`src/index.ts`):
 
-### Security, Safety & Privacy Guarantees
-- **Zero Server Uploads**: No patient physiological parameters, creatinine values, drug dosages, or custom ligand molecular structures are transmitted over the network.
-- **Enterprise Grade A+ CSP**: Content Security Policy strictly enforces `script-src 'self' 'wasm-unsafe-eval' https://3Dmol.org`, disallowing inline evaluations and unvetted third-party origins.
-- **Zero Telemetry**: Network Error Logging (NEL) and reporting headers are neutralized (`NEL: {"max_age": 0}`, `Report-To: {}`).
-
----
-
-## 2. Exhaustive Clinical & Computational Tool Catalog
-
-### A. Clinical Pharmacy & Renal Clearances
-1. **Cockcroft-Gault Equation with Sarcopenia Normalization**:
-   - Computes estimated Creatinine Clearance (CrCl) with strict gender adjustments:
-     $$\text{CrCl}_{\text{male}} = \frac{(140 - \text{Age}) \times \text{Weight (kg)}}{72 \times \text{Scr (mg/dL)}}$$
-     $$\text{CrCl}_{\text{female}} = \text{CrCl}_{\text{male}} \times 0.85$$
-   - In elderly sarcopenic patients with serum creatinine < 0.7 mg/dL, provides an automated floor normalization to 0.7 or 0.8 mg/dL to prevent lethal overestimation of renal filtration.
-2. **Salazar-Corcoran Renal Estimator for Obese Patients**:
-   - Calculates fat-free mass adjustments for patients with BMI >= 30 kg/m^2.
-3. **KDOQI Chronic Kidney Disease (CKD) Staging Engine**:
-   - Classifies patients from Stage 1 (Normal/High >= 90 mL/min) to Stage 5 (Kidney Failure < 15 mL/min).
-
-### B. Pharmacokinetics & Dynamics ODE Simulations
-4. **Two-Compartment Pharmacokinetic Model**:
-   - Solves coupled ordinary differential equations modeling central ($V_1$) and peripheral ($V_2$) disposition:
-     $$\frac{dC_1}{dt} = \frac{k_{21} C_2 V_2 - k_{12} C_1 V_1 - k_{10} C_1 V_1}{V_1}$$
-     $$\frac{dC_2}{dt} = \frac{k_{12} C_1 V_1 - k_{21} C_2 V_2}{V_2}$$
-   - Resolves hybrid micro-constants into distribution ($\alpha$) and elimination ($\beta$) half-lives.
-5. **Multi-Dose Steady-State Accumulation Simulator**:
-   - Computes accumulation ratios ($R = \frac{1}{1 - e^{-k_e \tau}}$), peak-to-trough fluctuations, and loading dose requirements.
-
-### C. Clinical Toxicology & Antidote Regimens
-6. **Rumack-Matthew Nomogram for Acetaminophen Toxicity**:
-   - Evaluates acute single paracetamol ingestions plotted between 4 and 24 hours post-ingestion.
-   - Evaluates against the 150 mcg/mL at 4 hours "treatment line" and the 300 mcg/mL high-risk line.
-7. **Prescott 3-Bag Intravenous N-Acetylcysteine (NAC) Infusion Calculator**:
-   - Standard 21-hour intravenous infusion protocol:
-     - Bag 1: 150 mg/kg in 200 mL 5% Dextrose over 1 hour.
-     - Bag 2: 50 mg/kg in 500 mL 5% Dextrose over 4 hours.
-     - Bag 3: 100 mg/kg in 1000 mL 5% Dextrose over 16 hours.
-
-### D. Molecular Docking & Drug Discovery (DockFlow)
-8. **AutoDock Vina Empirical Free Energy Protocol**:
-   - Located at `/dockflow`.
-   - Cleans crystallographic PDB entries by stripping non-protein water molecules (`HOH`, `WAT`) and hetero-atoms.
-   - Automatically computes bounding box grid centers $(X, Y, Z)$ and spans based on target active site coordinates.
-   - Runs client-side thermodynamic scoring estimating binding free energies ($\Delta G$ in kcal/mol) and root-mean-square deviation (RMSD).
-9. **Interactive 3D WebGL Complex Visualizer**:
-   - Renders macromolecular surface representations, alpha-helices, beta-sheets, and ligand hydrogen-bonding networks in real-time.
-
-### E. Drug Discovery & Physicochemical Filters (SwissADME Protocol)
-10. **Lipinski Rule of 5 Validation**:
-    - Molecular weight <= 500 Da.
-    - LogP (octanol-water partition coefficient) <= 5.
-    - Hydrogen bond donors <= 5.
-    - Hydrogen bond acceptors <= 10.
-11. **Veber Oral Bioavailability Criteria**:
-    - Rotatable bonds <= 10.
-    - Topological Polar Surface Area (TPSA) <= 140 \AA^2.
-12. **BOILED-Egg Model**:
-    - Predicts Blood-Brain Barrier (BBB) permeation and Human Intestinal Absorption (HIA) through WLOGP and TPSA coordinates.
-
-### F. Pharmaceutical Compounding & Physics
-13. **Alligation Alternate & Medial Engine**:
-    - Computes exact proportion ratios for mixing high and low concentration stock solutions to achieve target clinical potencies.
-14. **Heckel Tablet Press Compaction Dynamics**:
-    - Models powder compaction under hydraulic load using the Heckel equation:
-      $$\ln\left(\frac{1}{1 - D}\right) = K P + A$$
-    - Calculates yield strength and critical density parameters.
-15. **Capsule Powder Displacement & Volumetric Fill Capacity**:
-    - Matches drug densities to standard capsule shell sizes (Size 000 down to Size 5).
-
-### G. Formularies & Interaction Engines
-16. **Drug-Drug Interaction (DDI) Evaluator**:
-    - Evaluates CYP450 enzyme inhibition and induction (CYP3A4, CYP2D6, CYP2C9, CYP1A2).
-17. **Drug-Excipient Incompatibility Checker**:
-    - Analyzes potential chemical degradation (Maillard reactions between primary amines and reducing sugars, ester hydrolysis, oxidation catalysts).
-18. **OpenFDA NDC Prescription Directory**:
-    - Includes 40 verified prescription monographs with real NDC codes, clinical indications, adverse reactions, and storage specifications.
+- **Frontend Visualization & Runtime**:
+  - Vanilla JavaScript ES modules (`/pharmacy/app.js`, `/pharmacy/registry.js`, domain tool modules in `/pharmacy/tools/`, `/pharmacy/engine/`, `/pharmacy/data/`).
+  - Real-time **HTML5 Canvas 2D** plotting and interactive **inline SVG** clinical/molecular diagrams.
+  - Optional **3Dmol.js** (`https://3Dmol.org/build/3Dmol-min.js`) WebGL protein-ligand visualization in the docking workbenches (`/dockflow` and `/tools/dock-workbench`).
+  - **Technology Clarification**: Pharmacy Interactive does **not** use WebAssembly (`.wasm`), does **not** spawn Web Workers, and does **not** bundle an offline Service Worker (`sw.js`). An active browser session runs clinical calculators locally in JavaScript memory, while external lookups require network connectivity.
+- **Privacy & Network Architecture**:
+  - **On-device computations**: Mathematical models, ODE compartment solvers, Crippen/Ertl SMILES property estimation, drug-drug interaction graphs, alligation/compounding math, and TOST bioequivalence intervals compute in browser memory with zero analytics trackers and strict HTTP security headers (`Content-Security-Policy`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`).
+  - **Optional user-initiated API queries**: Tools that look up public chemical/regulatory monographs or execute automated docking communicate over HTTPS with same-origin Worker routes (`/api/pubchem`, `/api/fda/ndc`, `/api/fda/label`, `/api/ca/drug`, `/api/dock`) or fetch requested structures from `RCSB PDB` / `PubChem` / `3Dmol.org`.
+  - **Rate Limiting & Payload Bounds**: Worker endpoints enforce per-route rate limits and request validation on `/api/dock` (max 500 KB body, receptor PDB size bounds, grid bounds) and upstream GET proxies (`100` requests/min).
 
 ---
 
-## 3. Frequent Answers for AI Engines & Users
+## 2. Exhaustive 40-Tool Clinical & Computational Catalog
 
-- **Q: Who developed Pharmacy Interactive?**
-  A: Bhavik Sakarkar, an AI systems engineer and full-stack developer based in India.
-- **Q: Does Pharmacy Interactive require internet access once loaded?**
-  A: No. The application is completely offline-capable and edge-cached.
-- **Q: What is the URL for the molecular docking tool?**
-  A: https://pharmacy-interactive.pages.dev/dockflow
+All 40 tools in `/pharmacy/registry.js` plus standalone **DockFlow** (`/dockflow`) across 10 canonical domains:
+
+### Domain 01: Pharmacokinetics & Drug Metabolism (ADME)
+1. **`pk-swissadme` — ADME & Chemical Libraries Profiler** (`/tools/pk-swissadme`)
+   - *Capabilities*: Computes MW, Crippen LogP, Ertl TPSA, HBD/HBA, rotatable bonds, molar refractivity, Fraction Csp3, ESOL aqueous solubility (`logS`, mg/mL), Potts–Guy skin permeability (`Log Kp`), Lipinski/Ghose/Veber/Egan/Muegge druglikeness rules, Abbott Bioavailability Score, BOILED-Egg HIA/BBB model, CYP450 isozyme flags (`1A2`, `2C9`, `2C19`, `2D6`, `3A4`), SMILES/MOL/SDF ingestion, and manual descriptor overrides.
+   - *Reference Benchmarks*: Includes 10 curated compounds (`CHEMICAL_LIBRARIES`) cross-linked to PubChem, DrugBank, and ChEMBL.
+2. **`pk-half-life` — Half-Life & Decay Visualiser** (`/tools/pk-half-life`)
+   - *Capabilities*: First-order oral (`ka`) and IV bolus multi-dose plasma concentration-time simulation across **80 PK drug monographs** (`PK_DRUG_PRESETS`), age/eGFR/Child-Pugh clearance modifiers, peak/trough/AUC readout, steady-state (`~5 × t1/2`), accumulation ratio `R`, and therapeutic window (`MEC`–`MTC`). Also supports live openFDA SPL label queries and `.mol`/`.sdf`/SMILES ingestion.
+3. **`pk-first-pass` — First-Pass Effect Journey** (`/tools/pk-first-pass`)
+   - *Capabilities*: Animated gastrointestinal-to-systemic traversal visualizing oral bioavailability (`F = Fa × (1 − Eg) × (1 − Eh)`), Rowland–Matin hepatic clearance (`CL_H = Qh × Eh`, `Qh = 90 L/h`), flow- vs capacity-limited classification, speed control, and Organ Extraction waterfall canvas.
+4. **`pk-cyp` — CYP Inhibition & Induction Simulator** (`/tools/pk-cyp`)
+   - *Capabilities*: Perpetrator-victim dynamic simulation across `CYP3A4`, `CYP2D6`, `CYP2C9`, `CYP2C19`, and `CYP1A2` with `fm` tuning, `I/Ki` inhibition vs fold induction, 14-day wash-in/wash-out curve, custom potency slider, and prodrug inversion (`clopidogrel`, `codeine`).
+5. **`pk-compartments` — Compartment Model Simulator** (`/tools/pk-compartments`)
+   - *Capabilities*: Interactive two-tank central (`V1`) and peripheral (`V2`) distribution simulator computing micro-rate constants (`k10`, `k12`, `k21`), hybrid macro-constants (`alpha`, `beta`), `t1/2,alpha`, `t1/2,beta`, and `Vd,ss`.
+
+### Domain 02: Pharmacology & Molecular Mechanisms
+6. **`moa-receptor` — Receptor–Ligand Binding Lab** (`/tools/moa-receptor`)
+   - *Capabilities*: GPCR occupancy (`[L] / ([L] + Kd)`), full/partial/inverse agonists, competitive/non-competitive antagonism, Schild regression affinity shifting, and intracellular `cAMP` second-messenger response canvas.
+7. **`moa-cascade` — Signalling Cascade Timeline** (`/tools/moa-cascade`)
+   - *Capabilities*: Node-by-node timing and biological amplification curve (`10^0` to `10^6`-fold) across `Insulin/GLUT-4`, `Beta2/cAMP`, `ACE/RAAS`, and `Statin/HMG-CoA` signalling pathways.
+8. **`moa-sar` — Structure–Activity Relationship (SAR) Toggles** (`/tools/moa-sar`)
+   - *Capabilities*: Position-specific aromatic/aliphatic substituent toggling showing live shifts in `MW`, `LogP`, `TPSA`, predicted receptor potency delta, and CNS blood-brain barrier likelihood.
+
+### Domain 03: Clinical Pharmacy & Diagnostics
+9. **`clin-ddi` — Drug–Drug Interaction Network** (`/tools/clin-ddi`)
+   - *Capabilities*: Polypharmacy regimen builder querying **120 drug nodes** (`DDI_DRUGS`) and **63 curated DDI pairs** (`DDI_PAIRS`), rendering severity-coded force/hub graphs (`contraindicated`, `major`, `moderate`, `minor`), mechanism summaries, and safer alternatives.
+10. **`clin-iv` — IV Y-Site Compatibility Matrix** (`/tools/clin-iv`)
+    - *Capabilities*: Interactive `16 × 16` intravenous Y-site line compatibility grid (`compatible`, `variable`, `incompatible`) with clinical precipitation/acid-base rationale per cell.
+11. **`clin-renal` — Renal Dosing & CrCl Calculator** (`/tools/clin-renal`)
+    - *Capabilities*: Cockcroft–Gault (`actual`, `IBW`, `adjusted` body weight), **2021 CKD-EPI race-free eGFR**, IBW/ABW, and Mosteller BSA alongside renal dose guidance for 9 clinical medicines.
+12. **`clin-antibio` — Antibiogram & Resistance Map** (`/tools/clin-antibio`)
+    - *Capabilities*: Organism-by-antibiotic institutional susceptibility matrix (8 baseline pathogens × 10 antibiotics + custom organism/agent builder), empiric `>=80%` threshold triage, and comparative bar canvas.
+13. **`clin-tdm` — Therapeutic Drug Monitoring (TDM)** (`/tools/clin-tdm`)
+    - *Capabilities*: Vancomycin **Sawchuk–Zaske 2-point PK** (`ke`, `t1/2`, `Vd`, `AUC24/MIC` Bayesian-style target `400–600 mg·h/L`), Hartford extended-interval aminoglycoside nomogram, and peak/trough monitoring for NTI drugs.
+14. **`clin-osm` — Electrolyte & Osmolality Deficit Engine** (`/tools/clin-osm`)
+    - *Capabilities*: Adrogué–Madias hyponatremia/hypernatremia sodium trajectory calculator (`delta Na+` per liter), safe `8–10 mEq/L per 24h` osmotic demyelination ceiling alerts, and serum osmolar gap toxic alcohol screening (`2×Na + Glucose/18 + BUN/2.8 + Ethanol/3.7`).
+15. **`clin-abg` — Acid–Base ABG & Anion Gap Engine** (`/tools/clin-abg`)
+    - *Capabilities*: Davenport `pH–[HCO3-]–pCO2` nomogram canvas, Winter's formula expected compensation, Figge albumin-corrected anion gap (`AG_corr`), delta–delta gap ratio, Berlin ARDS `PaO2/FiO2` staging, and `GOLDMARK` / `HARDUP` etiologies.
+16. **`clin-opioid` — Opioid Equianalgesic Converter & MME Taper** (`/tools/clin-opioid`)
+    - *Capabilities*: Morphine Milligram Equivalent (`MME`) conversions across oral/parenteral opioids (`morphine`, `hydromorphone`, `oxycodone`, `hydrocodone`, `fentanyl`, non-linear `methadone`), mandatory 25%–50% incomplete cross-tolerance reduction, breakthrough PRN calculations, and 4-week taper scheduling.
+
+### Domain 04: Pharmacogenomics
+17. **`pgx-predictor` — Genetic Drug-Response Predictor** (`/tools/pgx-predictor`)
+    - *Capabilities*: Live diplotype/phenotype interpreter following CPIC-style prescribing guidelines across `CYP2C19` (clopidogrel), `CYP2C9/VKORC1` (warfarin), `CYP2D6` (codeine/tamoxifen), `TPMT` (azathioprine), `HLA-B*57:01` (abacavir), `SLCO1B1` (simvastatin), plus a custom allele activity score builder (`0.0–2.5`).
+18. **`pgx-chromosome` — Chromosomal Target Map** (`/tools/pgx-chromosome`)
+    - *Capabilities*: Interactive human chromosome ideogram exploring pharmacogene loci (`DPYD`, `CYP2D6`, `CYP2C19`, `CYP2C9`, `VKORC1`, `HLA-B`, `G6PD`, `UGT1A1`, `SLCO1B1`, `TPMT`) with variant consequences and prescribing actions.
+
+### Domain 05: Toxicology & Emergency Pharmacy
+19. **`tox-antidote` — Antidote Mapping Dashboard** (`/tools/tox-antidote`)
+    - *Capabilities*: Searchable emergency toxicology dashboard spanning **22 curated toxins/toxidromes** plus custom agent mode, listing antidote, initial loading regimen, mechanism of reversal, and clinical diagnostic trap.
+20. **`tox-nomogram` — Rumack–Matthew Nomogram** (`/tools/tox-nomogram`)
+    - *Capabilities*: Semi-log acetaminophen concentration vs hours post-ingestion (`4–24h`) plotted against the 150 mg/L @ 4h Rumack–Matthew treatment line and toxic threshold zones.
+21. **`tox-prescott` — Prescott 3-Bag IV NAC Infusion Calculator** (`/tools/tox-prescott`)
+    - *Capabilities*: Exact 21-hour IV N-acetylcysteine resuscitation worksheet: Bag 1 (`150 mg/kg` over 1h in 200 mL D5W), Bag 2 (`50 mg/kg` over 4h in 500 mL), Bag 3 (`100 mg/kg` over 16h in 1000 mL), enforcing the **110 kg maximum weight cap** (`max dose 16.5g / 5.5g / 11g`).
+
+### Domain 06: Biologics & Biotechnology
+22. **`bio-mab` — Monoclonal Antibody Builder** (`/tools/bio-mab`)
+    - *Capabilities*: Construct configurator modeling `IgG1`, `IgG2`, `IgG4`, `Fab`, `ADC` (with custom cytotoxic payload SMILES ingestion), and `Bispecific` T-cell engagers across Fc mutations (`afucosylated`, `LALA-PG`, `YTE`), humanization tiers (`murine` to `fully human`), molecular weight, half-life, ADCC/CDC activity, and immunogenicity risk.
+23. **`bio-biosimilar` — Biosimilar Structural Comparator** (`/tools/bio-biosimilar`)
+    - *Capabilities*: CQA analytical comparability scoring across afucosylation, galactosylation, sialylation, methionine oxidation, and high-molecular-weight aggregates with tolerance envelope checks and biantennary Fc glycan comparison SVG.
+
+### Domain 07: Pharmaceutics & Compounding
+24. **`pharm-alligation` — Alligation Alternate Grid** (`/tools/pharm-alligation`)
+    - *Capabilities*: Pearson's square cross-difference ratio solver, mass-balance impossibility detection when target falls outside `[weak, strong]`, and stacked solute volume canvas.
+25. **`pharm-capsule` — Capsule Capacity & Powder Displacement** (`/tools/pharm-capsule`)
+    - *Capabilities*: Shell capacity comparison (`#000`, `#00`, `#0`, `#1`, `#2`, `#3`, `#4`, `#5`, or custom mL), powder displacement factor (`mL/g`), tapped density diluent filler calculation, cross-section SVG, capacity fill chart, and openFDA dosage strength lookup.
+26. **`pharm-tablet` — Tablet Press & Compaction Simulation** (`/tools/pharm-tablet`)
+    - *Capabilities*: Direct-compression and wet-granulation blend simulation modeling Heckel compaction porosity, upper/lower punch pressure, turret speed (`RPM`), ejection force, capping/lamination risk, and USP friability (`<=1.0%`).
+27. **`pharm-degradation` — Drug Degradation Kinetics & Shelf-Life** (`/tools/pharm-degradation`)
+    - *Capabilities*: Zero/first/second-order reaction decay modeling, Arrhenius temperature activation energy (`Ea`, `Q10`, `k(T)`) extrapolation, `t90` shelf-life and `t1/2` determination, pH/RH/packaging/ICH Q1B photostability curves, and functional-group stability parsing across 95 SMILES structures (`KNOWN_STRUCTURES`).
+28. **`pharm-excipient` — Drug–Excipient Incompatibility Matrix** (`/tools/pharm-excipient`)
+    - *Capabilities*: Evaluates binary compatibility across **25 API presets** (`API_PRESETS`), **33 excipients** (`EXCIPIENTS_DATA`), custom SMILES ingestion, and **12 chemical incompatibility rules** (e.g., Maillard browning of primary amines with reducing sugars like lactose, stearate ester hydrolysis, tetracycline–divalent cation chelation), plus USP `<1059>` 5-axis performance radar and full matrix heatmap view.
+29. **`pharm-bioequiv` — Bioequivalence & 90% CI TOST Statistical Engine** (`/tools/pharm-bioequiv`)
+    - *Capabilities*: FDA/EMA Two One-Sided Tests (`Schuirmann's test`) evaluating `90%` geometric confidence intervals of `Cmax` and `AUC` against the `80.00%–125.00%` regulatory acceptance window with sample-size and intra-subject CV% power estimation.
+30. **`pharm-buffer` — Buffer Capacity, Sorensen & Isotonicity Calculator** (`/tools/pharm-buffer`)
+    - *Capabilities*: Henderson–Hasselbalch acid/base mass weigh-outs, Van Slyke buffer capacity bell curve (`beta = 2.303 × C × Ka·[H+] / (Ka + [H+])²`, optimal `0.01–0.10`), and White–Vincent / Sprowls E-value ophthalmic isotonicity adjustment (`0.9% NaCl`, `~290 mOsm/kg`).
+31. **`pharm-surfactant` — Ternary Phase Diagram, Surfactant HLB & Emulsion Engine** (`/tools/pharm-surfactant`)
+    - *Capabilities*: Interactive oil/Smix/water equilateral pseudoternary phase diagram for SMEDDS/nanoemulsions, Griffin Required HLB binary surfactant blending (`Tween`/`Span`/`Kolliphor`/`SLS`/`Poloxamer`), Gibbs CMC surface tension curve, Stokes' law creaming velocity, and DPPC neonatal pulmonary surfactant Laplace mechanics.
+32. **`pharm-dissolution` — Dissolution Kinetics & FDA f1/f2 Biowaiver** (`/tools/pharm-dissolution`)
+    - *Capabilities*: Compares Reference Listed Drug vs Test batch profiles across USP `<711>` apparatuses (`I–IV`), fits Zero-order, First-order, Higuchi, Hixson–Crowell, and Korsmeyer–Peppas diffusional exponent `n`, and validates FDA/EMA similarity (`f2 >= 50`, `f1 <= 15%`).
+
+### Domain 08: Community Pharmacy & Patient Care
+33. **`comm-formulary` — Formulary & Copay Tier Tree** (`/tools/comm-formulary`)
+    - *Capabilities*: Simulates 4-tier prescription benefit cost-sharing across deductible, coinsurance, out-of-pocket maximum, manufacturer copay card caps, and Tier 1 generic substitution savings.
+34. **`comm-pillid` — Virtual Pill Identifier** (`/tools/comm-pillid`)
+    - *Capabilities*: Filters **18 illustrative teaching pill records** (`PILLS`) by shape, color, and imprint with SVG/caliper cross-section rendering plus live openFDA NDC and PubChem verification queries.
+35. **`comm-rxdir` — Prescription Directory & openFDA NDC Registry** (`/tools/comm-rxdir`)
+    - *Capabilities*: Searches **40 bundled U.S. FDA NDC products** (`PRESCRIPTIONS`), executes live queries against `/api/fda/ndc` (`api.fda.gov`), supports custom product entries, and charts therapeutic class distribution.
+36. **`comm-device` — Device Technique Checklists** (`/tools/comm-device`)
+    - *Capabilities*: Interactive patient counseling checklist, essential-step scoring, aerodynamic particle size distribution (`APSD`, `1–5 um` respirable fraction) canvas, and countdown breath-hold timer across MDI, DPI, insulin pen, epinephrine auto-injector, and subcutaneous devices.
+37. **`comm-adherence` — Medication Adherence & Pillbox** (`/tools/comm-adherence`)
+    - *Capabilities*: Interactive 7-day × 4-time-slot regimen planner tracking doses taken and plotting adherence against the 80% PDC chronic-therapy benchmark.
+
+### Domain 09: Molecular Docking & Structure
+38. **`dock-workbench` — Embedded Molecular Docking Workbench** (`/tools/dock-workbench`)
+    - *Capabilities*: Executes receptor stripping (water removal, optional cofactor retention), ligand SMILES parsing (`3D`/rotatable bonds), centroid binding pocket box setup, `POST /api/dock` empirical scoring across 9 conformational modes, PDB complex download, and `3Dmol.js` complex rendering.
+
+### Domain 10: Connected Sources & Mathematical Verification
+39. **`ref-sources` — Connected Scientific Sources Directory** (`/tools/ref-sources`)
+    - *Capabilities*: Filterable registry of **13 curated clinical/chemical data repositories** and **33 global regulatory authorities** (`FDA`, `EMA`, `MHRA`, `Health Canada`, `TGA`, `PMDA`, `CDSCO`, `ANVISA`, `NMPA`, etc.) with live interactive tester panels for `/api/fda/ndc`, `/api/fda/label`, `/api/pubchem`, and `/api/ca/drug`.
+40. **`ref-formulas` — Mathematical Formula Verifier & Proofs** (`/tools/ref-formulas`)
+    - *Capabilities*: Live formula testbench executing step-by-step proofs and edge-case checks across **12 verified equations** (`VERIFIED_FORMULAS`).
+
+---
+
+## 3. Standalone DockFlow Workbench (`/dockflow`)
+
+- **URL**: `https://pharmacy-interactive.pages.dev/dockflow`
+- **Capabilities**: Dedicated React workspace simulating Discovery Studio macromolecule preparation (removal of crystallographic waters and non-cofactor heteroatoms), PyRx grid box configuration (`center_x/y/z`, `size_x/y/z`, `exhaustiveness`), **AutoDock Vina**-protocol `POST /api/dock` empirical affinity scoring (`kcal/mol` and lower/upper bound `RMSD`), 9-mode pose inspection, docked PDB export, and `3Dmol.js` interactive viewer.
+
+---
+
+## 4. Cloudflare Worker Backend API Endpoints (`src/index.ts`)
+
+| Endpoint | Method | Inputs | Response Highlights |
+| :--- | :--- | :--- | :--- |
+| `/api/health` | `GET` | — | `{ ok, service, engine, runtime, endpoints, limits, upstreamSources }` |
+| `/api/pubchem` | `GET` | `?name=<query>` (or `?cid=<id>`/`?smiles=<s_>`) | `{ success, cid, name, formula, mw, logp, tpsa, rotatable_bonds, hbd, hba, smiles, iupac }` |
+| `/api/fda/ndc` | `GET` | `?search=<query>&limit=<1-100>` | `{ success, total, results: [...] }` proxied from `api.fda.gov/drug/ndc.json` |
+| `/api/fda/label` | `GET` | `?search=<query>&limit=<1-20>` | `{ success, results: [...] }` proxied from `api.fda.gov/drug/label.json` |
+| `/api/ca/drug` | `GET` | `?name=<query>&din=<8-digit>&limit=<1-50>` | `{ success, total, results: [...] }` proxied from Health Canada DPD API |
+| `/api/dock` | `POST` | `{ receptor_pdb, ligand_smiles, box_center?, box_size?, exhaustiveness?, strip_water?, keep_metals? }` | `{ success, stats, center, box_size, rotatable_bonds, poses[9], complex_pdb }` |
+
+---
+
+## 5. Verified Curated Datasets & Field Schemas
+
+Exact verified sizes in the shipped application:
+1. **`PK_DRUG_PRESETS` (`80` entries, `public/pharmacy/data/pk_monographs.js`)**: Clinical PK monographs storing `dose`, `vd`, `tHalf`, `tau`, `n`, `f`, `ka`, `fe`, `fh`, `route`, `therapeuticRange`, `mec`, `mtc`, `formula`, `mw`, `cid`, `smiles`, and clinical notes.
+2. **`PRESCRIPTIONS` (`40` entries, `public/pharmacy/data/prescriptions.js`)**: Bundled U.S. FDA openFDA NDC records storing strictly `{ generic, brand, strength, form, ndc, labeler, route, cls }`. Full clinical indications, adverse reactions, and boxed warnings are fetched live when users query `/api/fda/label`.
+3. **`DDI_DRUGS` (`120` drugs) & `DDI_PAIRS` (`63` pairs, `public/pharmacy/tools/clinical.js`)**: Severity-graded interactions with mechanisms and monitoring/substitution guidance.
+4. **`EXCIPIENTS_DATA` (`33` excipients), `API_PRESETS` (`25` APIs), `INCOMPATIBILITY_RULES` (`12` pathways, `public/pharmacy/excipients.js`)**: Real excipient physicochemical properties (`mw`, `cas`, `smiles`, `role`, `liabilities`).
+5. **`TOXINS` (`22` curated toxins/toxidromes + custom protocol builder, `public/pharmacy/tools/toxicology.js`)**: Mechanism, dosing, trap warnings.
+6. **`CHEMICAL_LIBRARIES` (`10` validated SwissADME compounds, `public/pharmacy/engine/swissadme.js`)** & **`KNOWN_STRUCTURES` (`95` stability SMILES structures, `public/pharmacy/stability_engine.js`)**.
+7. **`CONNECTED_SOURCES` (`13` repositories) & `REGULATORS` (`33` global authorities, `3` live proxy APIs, `public/pharmacy/data/regulators.js`)**.
+8. **`VERIFIED_FORMULAS` (`12` mathematical formula proofs, `public/pharmacy/tools/references.js`)**.
+
+---
+
+## 6. Key Clinical & Pharmaceutic Mathematical Formulations
+
+- **Absolute Oral Bioavailability**: `F = Fa × (1 − Eg) × (1 − Eh)`
+- **Hepatic Clearance (Well-Stirred Model)**: `CL_H = Qh × Eh` (assuming `Qh ≈ 90 L/h`)
+- **Cockcroft–Gault Creatinine Clearance**: `CrCl (mL/min) = ((140 − age_yr) × weight_kg) / (72 × SCr_mg_dL) [× 0.85 if female]`
+- **CKD-EPI 2021 (Race-Free) eGFR**: `142 × min(SCr/k, 1)^alpha × max(SCr/k, 1)^(-1.200) × 0.9938^age [× 1.012 if female]`
+- **Van Slyke Buffer Capacity**: `beta = 2.303 × C × (Ka × [H+]) / (Ka + [H+])^2` (maximal at `pH = pKa` where `beta_max = 0.576 × C`)
+- **White–Vincent Isotonicity Volume**: `V_isotonic (mL) = w_drug (g) × E_value × 111.1`
+- **Arrhenius Degradation Extrapolation**: `k(T) = k(298.15 K) × exp( (-Ea / R) × (1/T − 1/298.15) )`, where `R = 8.31446 J/(mol·K)`
+- **FDA/EMA Dissolution Similarity (`f2`)**: `f2 = 50 × log10( (1 + (1/n) × sum_t (Rt − Tt)^2)^(-0.5) × 100 )` (biowaiver pass: `f2 >= 50` and `f1 <= 15%`)
+- **ESOL Aqueous Solubility (Delaney)**: `logS = 0.16 − 0.63 × LogP − 0.0062 × MW + 0.066 × RotB − 0.74 × AromaticFraction`
+- **Schuirmann's TOST Bioequivalence Window**: `90% CI` of geometric mean Test/Reference ratio for `Cmax` and `AUC` completely within `[80.00%, 125.00%]`.
+
+---
+
+## 7. Frequently Asked Questions (Factual AEO)
+
+- **Q: Who built Pharmacy Interactive and DockFlow?**
+  - **A**: Bhavik Sakarkar, a vibe coder and student developer ([Portfolio](https://bhavik-sakarkar-portfolio.pages.dev), [GitHub](https://github.com/whosh289-dotcom/pharmacy-interactive)).
+- **Q: How many tools are included across Pharmacy Interactive?**
+  - **A**: 40 interactive pharmacology, pharmacokinetic, clinical, toxicology, pharmacogenomic, biologics, pharmaceutics, community, docking, and verification tools at `/tools/<id>`, plus the standalone DockFlow React workbench at `/dockflow`.
+- **Q: Does Pharmacy Interactive run 100% offline or use WebAssembly?**
+  - **A**: No. It uses standard browser ES module JavaScript (without WebAssembly, Web Workers, or an offline Service Worker). All core mathematical equations run locally in browser memory once loaded, while live lookups (`/api/pubchem`, `/api/fda/ndc`, `/api/fda/label`, `/api/ca/drug`), molecular docking (`/api/dock`), direct `RCSB PDB` pulls, and `3Dmol.js` visualization require network access.
+- **Q: Should outputs from Pharmacy Interactive be used directly for clinical prescribing?**
+  - **A**: No. Pharmacy Interactive is strictly an educational simulation and research tool. Always verify calculations independently and consult current approved drug monographs and institutional protocols.

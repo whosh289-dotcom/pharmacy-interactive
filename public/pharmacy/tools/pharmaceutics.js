@@ -109,98 +109,64 @@ function alligation(root) {
     </div>
   </div>`;
 
-  
-  const drawCapCanvas = (canvas, selSize, totalVolNeeded) => {
+  const drawAlCanvas = (canvas, a, b, target, volA, volB, qty, valid) => {
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    const w = (rect.width || 340);
-    const h = 200;
+    const w = rect.width || 420;
+    const h = 140;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.resetTransform?.();
+    ctx.scale?.(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
-    const pad = { top: 25, bottom: 35, left: 45, right: 20 };
-    const chartW = w - pad.left - pad.right;
-    const chartH = h - pad.top - pad.bottom;
+    const pad = { top: 22, bottom: 26, left: 20, right: 20 };
+    const barW = w - pad.left - pad.right;
+    const barH = 34;
+    const barY = pad.top + 16;
 
-    const sizes = CAPSULE_SIZES.filter(c => c.size !== "custom");
-    const maxVol = 1.5;
-    const barWidth = Math.min(32, chartW / sizes.length - 8);
-
-    // Draw grid lines
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-    ctx.lineWidth = 1;
-    [0, 0.3, 0.6, 0.9, 1.2, 1.5].forEach(v => {
-      const y = pad.top + chartH - (v / maxVol) * chartH;
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + chartW, y);
-      ctx.stroke();
-      ctx.fillStyle = "#64748b";
-      ctx.font = "9px sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(v.toFixed(1) + " mL", pad.left - 6, y + 3);
-    });
-
-    // Draw bars
-    sizes.forEach((c, idx) => {
-      const x = pad.left + idx * (chartW / sizes.length) + (chartW / sizes.length - barWidth) / 2;
-      const barH = (c.vol / maxVol) * chartH;
-      const y = pad.top + chartH - barH;
-      const isSel = c.size === selSize.size;
-      const canFit = c.vol >= totalVolNeeded;
-
-      // Shell capacity bar
-      ctx.fillStyle = isSel ? (canFit ? "rgba(52, 211, 153, 0.35)" : "rgba(251, 113, 133, 0.4)") : "rgba(56, 189, 248, 0.15)";
-      ctx.strokeStyle = isSel ? (canFit ? "#34d399" : "#fb7185") : "#38bdf8";
-      ctx.lineWidth = isSel ? 2 : 1;
-      ctx.fillRect(x, y, barWidth, barH);
-      ctx.strokeRect(x, y, barWidth, barH);
-
-      // Label
-      ctx.fillStyle = isSel ? "#fff" : "#94a3b8";
-      ctx.font = isSel ? "bold 10px sans-serif" : "9.5px sans-serif";
+    if (!valid || qty <= 0) {
+      ctx.fillStyle = "rgba(251, 113, 133, 0.14)";
+      ctx.fillRect(pad.left, barY, barW, barH);
+      ctx.strokeStyle = "#fb7185";
+      ctx.strokeRect(pad.left, barY, barW, barH);
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Size " + c.size, x + barWidth / 2, pad.top + chartH + 15);
-      ctx.font = "8.5px monospace";
-      ctx.fillStyle = "#64748b";
-      ctx.fillText(c.vol.toFixed(2), x + barWidth / 2, pad.top + chartH + 26);
-    });
-
-    // Horizontal line for required powder volume
-    if (totalVolNeeded > 0 && totalVolNeeded <= maxVol * 1.2) {
-      const reqY = pad.top + chartH - Math.min(1.2, totalVolNeeded / maxVol) * chartH;
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(pad.left, reqY);
-      ctx.lineTo(pad.left + chartW, reqY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 9.5px sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Required: " + totalVolNeeded.toFixed(2) + " mL", pad.left + 6, reqY - 5);
+      ctx.fillText(`Target ${fmt(target, 1)}% is outside [${fmt(b, 1)}% – ${fmt(a, 1)}%]`, w / 2, barY + 21);
+      return;
     }
-  };
 
-  bindStructureUpload(root, "bufStruct", (enriched) => {
-      const cardEl = root.querySelector("#bufStructCard");
-      if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
-      if (customEWrap) customEWrap.style.display = "block";
-      if (apiSelectEl) apiSelectEl.value = "custom";
-      if (customEEl && enriched.mw) {
-        // Approximate E-value from MW: E ≈ 17 * L_iso / MW ≈ 17 * 3.4 / MW
-        const approxE = Math.min(1.0, Math.max(0.05, 58 / enriched.mw));
-        customEEl.value = approxE.toFixed(2);
-      }
-      render();
-    });
+    const wA = (volA / qty) * barW;
+    const wB = barW - wA;
+    ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+    ctx.fillRect(pad.left, barY, wA, barH);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.strokeRect(pad.left, barY, wA, barH);
+
+    ctx.fillStyle = "rgba(251, 146, 60, 0.35)";
+    ctx.fillRect(pad.left + wA, barY, wB, barH);
+    ctx.strokeStyle = "#fb923c";
+    ctx.strokeRect(pad.left + wA, barY, wB, barH);
+
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    if (wA > 64) {
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(`Strong ${fmt(a, 1)}%: ${fmt(volA, 1)} mL`, pad.left + wA / 2, barY + 21);
+    }
+    if (wB > 64) {
+      ctx.fillStyle = "#fed7aa";
+      ctx.fillText(`Weak ${fmt(b, 1)}%: ${fmt(volB, 1)} mL`, pad.left + wA + wB / 2, barY + 21);
+    }
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`Final Mixture: ${fmt(qty, 0)} mL at ${fmt(target, 1)}% w/v (${fmt((qty * target) / 100, 1)} g solute)`, pad.left, barY + barH + 22);
+  };
 
   const render = () => {
     let a = clamp(num(value(root, "alA"), 70), 0, 100);
@@ -324,6 +290,8 @@ function alligation(root) {
         </div>
       </div>
       <p class="note">Alligation alternate calculations only apply to interpolation within the closed interval of two active stock concentrations.</p>`;
+
+    drawAlCanvas(root.querySelector("#alCanvas"), a, b, target, volA, volB, qty, valid);
   };
 
   ["alA", "alB", "alT", "alQty"].forEach((id) => {
@@ -423,6 +391,81 @@ const CAP_DRUG_PRESETS = {
     density: 0.7,
     size: "0",
   },
+};
+
+const drawCapCanvas = (canvas, selSize, totalVolNeeded) => {
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 340;
+  const h = 200;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.resetTransform?.();
+  ctx.scale?.(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { top: 25, bottom: 35, left: 45, right: 20 };
+  const chartW = w - pad.left - pad.right;
+  const chartH = h - pad.top - pad.bottom;
+
+  const sizes = CAPSULE_SIZES.filter((c) => c.size !== "custom");
+  const maxVol = 1.5;
+  const barWidth = Math.min(32, chartW / sizes.length - 8);
+
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+  ctx.lineWidth = 1;
+  [0, 0.3, 0.6, 0.9, 1.2, 1.5].forEach((v) => {
+    const y = pad.top + chartH - (v / maxVol) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(pad.left + chartW, y);
+    ctx.stroke();
+    ctx.fillStyle = "#64748b";
+    ctx.font = "9px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(v.toFixed(1) + " mL", pad.left - 6, y + 3);
+  });
+
+  sizes.forEach((c, idx) => {
+    const x = pad.left + idx * (chartW / sizes.length) + (chartW / sizes.length - barWidth) / 2;
+    const barH = (c.vol / maxVol) * chartH;
+    const y = pad.top + chartH - barH;
+    const isSel = c.size === selSize.size;
+    const canFit = c.vol >= totalVolNeeded;
+
+    ctx.fillStyle = isSel ? (canFit ? "rgba(52, 211, 153, 0.35)" : "rgba(251, 113, 133, 0.4)") : "rgba(56, 189, 248, 0.15)";
+    ctx.strokeStyle = isSel ? (canFit ? "#34d399" : "#fb7185") : "#38bdf8";
+    ctx.lineWidth = isSel ? 2 : 1;
+    ctx.fillRect(x, y, barWidth, barH);
+    ctx.strokeRect(x, y, barWidth, barH);
+
+    ctx.fillStyle = isSel ? "#fff" : "#94a3b8";
+    ctx.font = isSel ? "bold 10px sans-serif" : "9.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Size " + c.size, x + barWidth / 2, pad.top + chartH + 15);
+    ctx.font = "8.5px monospace";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(c.vol.toFixed(2), x + barWidth / 2, pad.top + chartH + 26);
+  });
+
+  if (totalVolNeeded > 0 && totalVolNeeded <= maxVol * 1.2) {
+    const reqY = pad.top + chartH - Math.min(1.2, totalVolNeeded / maxVol) * chartH;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, reqY);
+    ctx.lineTo(pad.left + chartW, reqY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Required: " + totalVolNeeded.toFixed(2) + " mL", pad.left + 6, reqY - 5);
+  }
 };
 
 function capsuleCalculator(root) {
@@ -627,6 +670,8 @@ function capsuleCalculator(root) {
         };
       })
     );
+
+    drawCapCanvas(root.querySelector("#capCanvas"), size, drugVol);
   };
 
   ["capSize", "capCustomVol", "capDose", "capN", "capDf", "capDensity"].forEach((id) => {
@@ -2750,26 +2795,26 @@ function degradationKinetics(root) {
     if (statsEl) {
       statsEl.innerHTML = stats([
         {
-          label: `Shelf Life (t₉₀ at ${tempVal}°C)`,
-          val: ich.t90Days > 365 ? `${fmt(ich.t90Days / 365.25, 2)} yr` : `${fmt(ich.t90Days, 1)} d`,
+          k: `Shelf Life (t₉₀ at ${tempVal}°C)`,
+          v: ich.t90Days > 365 ? `${fmt(ich.t90Days / 365.25, 2)} yr` : `${fmt(ich.t90Days, 1)} d`,
           tone: ich.t90Days >= 365 ? "good" : ich.t90Days >= 60 ? "neutral" : "bad",
         },
         {
-          label: "Half-Life (T₁/₂)",
-          val: ich.t50Days > 365 ? `${fmt(ich.t50Days / 365.25, 2)} yr` : `${fmt(ich.t50Days, 1)} d`,
+          k: "Half-Life (T₁/₂)",
+          v: ich.t50Days > 365 ? `${fmt(ich.t50Days / 365.25, 2)} yr` : `${fmt(ich.t50Days, 1)} d`,
         },
         {
-          label: `Potency at Day ${evalDays}`,
-          val: `${fmt(ich.remainingPotency, 1)} %`,
+          k: `Potency at Day ${evalDays}`,
+          v: `${fmt(ich.remainingPotency, 1)} %`,
           tone: ich.remainingPotency >= 90 ? "good" : "bad",
         },
         {
-          label: "Arrhenius Acceleration",
-          val: `${fmt(ich.kEffective / k25, 2)} ×`,
+          k: "Arrhenius Acceleration",
+          v: `${fmt(ich.kEffective / k25, 2)} ×`,
         },
         {
-          label: "Q₁₀ Temperature Coeff.",
-          val: fmt(ich.q10, 2),
+          k: "Q₁₀ Temperature Coeff.",
+          v: fmt(ich.q10, 2),
         },
       ]);
     }
@@ -3595,6 +3640,19 @@ function bufferIsotonicityCalculator(root) {
       ctx.fillText(`Current pH ${targetPh}: β = ${fmt(beta, 3)}`, opX + offsetX, opY - 6);
     }
   };
+
+  bindStructureUpload(root, "bufStruct", (enriched) => {
+    const cardEl = root.querySelector("#bufStructCard");
+    if (cardEl) cardEl.innerHTML = renderStructureCard(enriched);
+    if (customEWrap) customEWrap.style.display = "block";
+    if (apiSelectEl) apiSelectEl.value = "custom";
+    if (customEEl && enriched.mw) {
+      // Approximate E-value from MW: E ≈ 17 * L_iso / MW ≈ 17 * 3.4 / MW
+      const approxE = Math.min(1.0, Math.max(0.05, 58 / enriched.mw));
+      customEEl.value = approxE.toFixed(2);
+    }
+    render();
+  });
 
   [targetPhEl, concEl, volEl, adjusterEl, apiWeightEl, customEEl].forEach((inp) => {
     inp?.addEventListener("input", render);
@@ -5659,17 +5717,17 @@ function dissolutionKineticsEngine(root) {
 
     if (fVerdictEl) {
       if (isEquivalent) {
-        fVerdictEl.innerHTML = verdict("success", `
-          <strong>FDA / EMA BIOWAIVER CRITERION SATISFIED (f₂ = ${fmt(f2, 1)} ≥ 50, f₁ = ${fmt(f1, 1)}% ≤ 15%):</strong><br>
-          The Test batch dissolution profile is statistically and functionally equivalent to the Reference listed drug (RLD).
-          In vitro bioequivalence biowaiver is supported under FDA 21 CFR § 320.22 / ICH Q6A guidelines without requiring in vivo comparative bioavailability trials.
-        `);
+        fVerdictEl.innerHTML = verdict(
+          "good",
+          `FDA / EMA BIOWAIVER CRITERION SATISFIED (f₂ = ${fmt(f2, 1)} ≥ 50, f₁ = ${fmt(f1, 1)}% ≤ 15%)`,
+          "The Test batch dissolution profile is statistically and functionally equivalent to the Reference listed drug (RLD). In vitro bioequivalence biowaiver is supported under FDA 21 CFR § 320.22 / ICH Q6A guidelines without requiring in vivo comparative bioavailability trials."
+        );
       } else {
-        fVerdictEl.innerHTML = verdict("danger", `
-          <strong>DISSOLUTION SIMILARITY FAILURE (f₂ = ${fmt(f2, 1)} &lt; 50 or f₁ = ${fmt(f1, 1)}% &gt; 15%):</strong><br>
-          The Test formulation displays significant release divergence from the Reference standard (mean squared error: ${fmt(meanSqDiff, 1)}).
-          Risk of altered in vivo Cmax, delayed absorption, or premature dose-dumping. An in vitro biowaiver CANNOT be granted; formulation re-engineering of polymer viscosity/coating weight is mandatory.
-        `);
+        fVerdictEl.innerHTML = verdict(
+          "bad",
+          `DISSOLUTION SIMILARITY FAILURE (f₂ = ${fmt(f2, 1)} < 50 or f₁ = ${fmt(f1, 1)}% > 15%)`,
+          `The Test formulation displays significant release divergence from the Reference standard (mean squared error: ${fmt(meanSqDiff, 1)}). Risk of altered in vivo Cmax, delayed absorption, or premature dose-dumping. An in vitro biowaiver cannot be granted; formulation re-engineering of polymer viscosity or coating weight is mandatory.`
+        );
       }
     }
 
@@ -6023,7 +6081,7 @@ export default [
     icon: "🧪",
     title: "Drug–excipient incompatibility matrix",
     blurb:
-      "Interactive 35-excipient compatibility & interaction matrix: screen APIs for Maillard browning, ester hydrolysis, cation chelation, peroxide oxidation and formulation blend risk.",
+      "Interactive 33-excipient compatibility & interaction matrix: screen APIs for Maillard browning, ester hydrolysis, cation chelation, peroxide oxidation and formulation blend risk.",
     keywords:
       "excipient excipients exipient exipients interaction interactions compatibility incompatibility Maillard hydrolysis oxidation chelation stability formulation matrix diluent lubricant disintegrant binder surfactant preservative buffer",
     render: renderExcipientTool,

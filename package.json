@@ -1,7 +1,7 @@
 {
   "name": "pharmacy-interactive",
   "version": "1.0.0",
-  "description": "Pharmacy Interactive — 25 clinical tools plus a DockFlow molecular docking workbench",
+  "description": "Pharmacy Interactive — 40 clinical, pharmacokinetic, toxicology & compounding tools plus the DockFlow molecular docking workbench",
   "main": "src/index.ts",
   "scripts": {
     "build": "rm -rf dist && mkdir -p dist && cp -R public/. dist/ && bun build src/index.ts --outfile dist/_worker.js --target browser --format esm",
@@ -10,7 +10,7 @@
     "deploy:pages": "bun test && bun run build && bunx wrangler pages deploy dist --project-name pharmacy-interactive --branch main",
     "dev": "bunx wrangler dev"
   },
-  "author": "whosh289-dotcom",
+  "author": "Bhavik Sakarkar",
   "license": "MIT",
   "type": "module"
 }

@@ -158,11 +158,14 @@ function mabBuilder(root) {
     const customWrap = root.querySelector("#mabCustomWrap");
     if (customWrap) customWrap.style.display = isCustom ? "block" : "none";
 
-    const target = MAB_TARGETS[value(root, "mabTarget")] || Object.values(MAB_TARGETS)[0];
-    if (isCustom) {
-      target.name = value(root, "mabCustomTargetName") || target.name;
-      target.drug = value(root, "mabCustomDrug") || target.drug;
-    }
+    const rawTarget = MAB_TARGETS[value(root, "mabTarget")] || Object.values(MAB_TARGETS)[0];
+    const target = isCustom
+      ? {
+          ...rawTarget,
+          name: value(root, "mabCustomTargetName") || rawTarget.name,
+          drug: value(root, "mabCustomDrug") || rawTarget.drug,
+        }
+      : rawTarget;
     const format = MAB_FORMATS[value(root, "mabFormat")] || Object.values(MAB_FORMATS)[0];
     const fc = MAB_FC[value(root, "mabFc")] || Object.values(MAB_FC)[0];
     const human = MAB_HUMAN[value(root, "mabHuman")] || Object.values(MAB_HUMAN)[0];
@@ -558,11 +561,11 @@ function biosimilarTool(root) {
 
     root.querySelector("#bsScene").innerHTML = svg(
       `<rect x="16" y="16" width="608" height="196" rx="0" fill="rgba(17, 17, 17,0.5)" stroke="#262626"/>
-       ${glycan(180, 130, REFERENCE.afucose, 1.15, "Reference (originator)", "#ed456f")}
+       ${glycan(180, 130, refAfuc, 1.15, "Reference (originator)", "#ed456f")}
        ${glycan(460, 130, afuc, 1.15, "Biosimilar", "#c084fc")}
        <line x1="320" y1="40" x2="320" y2="190" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 5"/>
        <text x="320" y="26" text-anchor="middle" font-size="8" fill="#7a7a7a">CQA fingerprint comparison</text>
-       <text x="180" y="196" text-anchor="middle" font-size="7.5" fill="#7a7a7a">afucose ${REFERENCE.afucose}% · gal ${REFERENCE.galactose}%</text>
+       <text x="180" y="196" text-anchor="middle" font-size="7.5" fill="#7a7a7a">afucose ${fmt(refAfuc, 1)}% · gal ${fmt(refGal, 1)}%</text>
        <text x="460" y="196" text-anchor="middle" font-size="7.5" fill="#7a7a7a">afucose ${fmt(afuc, 1)}% · gal ${fmt(gal, 1)}%</text>`,
       640,
       228

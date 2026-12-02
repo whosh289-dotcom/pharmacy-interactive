@@ -1,9 +1,9 @@
-# Pharmacy Interactive & DockFlow — Multi-Browser Search & AEO Robots Policy
+# Pharmacy Interactive & DockFlow — Multi-Browser Search & Answer Engine Policy
 User-agent: *
 Allow: /
 Disallow: /api/
 
-# All Browser & Major Search Engine Crawlers
+# Major Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
 
@@ -38,20 +38,39 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
 User-agent: Claude-Web
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: Google-CloudVertexBot
 Allow: /
 
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
 User-agent: CCBot
 Allow: /
 
+# Canonical Discovery & Knowledge Files:
+# https://pharmacy-interactive.pages.dev/llms.txt
+# https://pharmacy-interactive.pages.dev/llms-full.txt
+# https://pharmacy-interactive.pages.dev/schema.jsonld
 Sitemap: https://pharmacy-interactive.pages.dev/sitemap.xml
 Host: https://pharmacy-interactive.pages.dev

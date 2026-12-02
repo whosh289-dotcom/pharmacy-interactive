@@ -38,7 +38,7 @@ function loadViewer() {
 }
 
 
-const drawDockCanvas = (canvas, bestAffinity = -7.5) => {
+const drawDockCanvas = (canvas, bestAffinity = -7.5, actualPoses = null) => {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -48,7 +48,8 @@ const drawDockCanvas = (canvas, bestAffinity = -7.5) => {
   const h = 180;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
+  ctx.resetTransform?.();
+  ctx.scale?.(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
   const pad = { top: 25, bottom: 35, left: 50, right: 20 };
@@ -70,21 +71,28 @@ const drawDockCanvas = (canvas, bestAffinity = -7.5) => {
     ctx.fillText(v + " kcal", pad.left - 6, y + 3);
   });
 
-  // Simulated 9 Vina poses
-  const modes = [
-    { mode: 1, aff: bestAffinity, rmsdLb: 0.0, rmsdUb: 0.0 },
-    { mode: 2, aff: bestAffinity + 0.6, rmsdLb: 1.4, rmsdUb: 2.1 },
-    { mode: 3, aff: bestAffinity + 0.9, rmsdLb: 1.8, rmsdUb: 2.7 },
-    { mode: 4, aff: bestAffinity + 1.2, rmsdLb: 2.4, rmsdUb: 3.5 },
-    { mode: 5, aff: bestAffinity + 1.5, rmsdLb: 2.9, rmsdUb: 4.1 },
-    { mode: 6, aff: bestAffinity + 1.8, rmsdLb: 3.2, rmsdUb: 4.6 },
-    { mode: 7, aff: bestAffinity + 2.1, rmsdLb: 3.8, rmsdUb: 5.3 },
-    { mode: 8, aff: bestAffinity + 2.4, rmsdLb: 4.2, rmsdUb: 5.9 },
-    { mode: 9, aff: bestAffinity + 2.7, rmsdLb: 4.7, rmsdUb: 6.4 },
-  ];
+  const modes = Array.isArray(actualPoses) && actualPoses.length
+    ? actualPoses.map((p, i) => ({
+        mode: p.mode ?? i + 1,
+        aff: p.affinity_kcal_mol ?? bestAffinity,
+        rmsdLb: p.rmsd_lb ?? i * 0.6,
+        rmsdUb: p.rmsd_ub ?? i * 0.9,
+      }))
+    : [
+        { mode: 1, aff: bestAffinity, rmsdLb: 0.0, rmsdUb: 0.0 },
+        { mode: 2, aff: bestAffinity + 0.6, rmsdLb: 1.4, rmsdUb: 2.1 },
+        { mode: 3, aff: bestAffinity + 0.9, rmsdLb: 1.8, rmsdUb: 2.7 },
+        { mode: 4, aff: bestAffinity + 1.2, rmsdLb: 2.4, rmsdUb: 3.5 },
+        { mode: 5, aff: bestAffinity + 1.5, rmsdLb: 2.9, rmsdUb: 4.1 },
+        { mode: 6, aff: bestAffinity + 1.8, rmsdLb: 3.2, rmsdUb: 4.6 },
+        { mode: 7, aff: bestAffinity + 2.1, rmsdLb: 3.8, rmsdUb: 5.3 },
+        { mode: 8, aff: bestAffinity + 2.4, rmsdLb: 4.2, rmsdUb: 5.9 },
+        { mode: 9, aff: bestAffinity + 2.7, rmsdLb: 4.7, rmsdUb: 6.4 },
+      ];
 
+  const maxRmsd = Math.max(6.0, ...modes.map((m) => m.rmsdLb || 0));
   modes.forEach(m => {
-    const x = pad.left + (m.rmsdLb / 6.0) * chartW;
+    const x = pad.left + (Math.min(maxRmsd, m.rmsdLb) / maxRmsd) * chartW;
     const y = pad.top + ((0 - m.aff) / 12) * chartH;
     const isGlobal = m.mode === 1;
 
@@ -339,7 +347,7 @@ function dockingWorkbench(root) {
       viewer.spin("y", 0.6);
       spinning = true;
       root.querySelector("#dockViewerNote").textContent =
-        "Protein as a sky-blue cartoon, ligand as element-coloured sticks. Drag to rotate, scroll to zoom.";
+        "Protein as a coral-pink cartoon, ligand as element-coloured sticks. Drag to rotate, scroll to zoom.";
       const guard = setInterval(() => {
         if (!host.isConnected) {
           try {

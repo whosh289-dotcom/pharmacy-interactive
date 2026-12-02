@@ -301,16 +301,80 @@ function pgxPredictor(root) {
       </div>`;
   };
 
-  const scene = (result, score, phenotype) => {
-    const d = drug();
+  const drawPgxCanvas = (canvas, score, d, result) => {
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 420;
+    const h = 180;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.resetTransform?.();
+    ctx.scale?.(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 28, bottom: 38, left: 36, right: 20 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const bands = [
+      { label: "Poor (0)", from: 0, to: 0.25, col: "#fb7185" },
+      { label: "Interm (0.25–1)", from: 0.25, to: 1.0, col: "#fbbf24" },
+      { label: "Normal (1–2)", from: 1.0, to: 2.0, col: "#34d399" },
+      { label: "Ultra (>2)", from: 2.0, to: 2.5, col: "#38bdf8" },
+    ];
+    const maxScore = 2.5;
+    bands.forEach((b) => {
+      const x1 = pad.left + (b.from / maxScore) * plotW;
+      const x2 = pad.left + (b.to / maxScore) * plotW;
+      ctx.fillStyle = b.col + "22";
+      ctx.fillRect(x1, pad.top, x2 - x1, plotH);
+      ctx.strokeStyle = b.col + "66";
+      ctx.strokeRect(x1, pad.top, x2 - x1, plotH);
+      ctx.fillStyle = b.col;
+      ctx.font = "9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(b.label, (x1 + x2) / 2, pad.top + 16);
+    });
+
+    const clamped = clamp(Number.isFinite(score) ? score : 1, 0, maxScore);
+    const markerX = pad.left + (clamped / maxScore) * plotW;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(markerX, pad.top + 24);
+    ctx.lineTo(markerX, pad.top + plotH);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(markerX, pad.top + plotH * 0.58, 6, 0, Math.PI * 2);
+    ctx.fillStyle = result.tone === "bad" ? "#fb7185" : result.tone === "warn" ? "#fbbf24" : "#34d399";
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = markerX > w * 0.72 ? "right" : markerX < w * 0.25 ? "left" : "center";
+    const tx = markerX > w * 0.72 ? markerX - 10 : markerX < w * 0.25 ? markerX + 10 : markerX;
+    ctx.fillText(`Activity ${fmt(score, 2)} · ${result.label}`, tx, pad.top + plotH + 20);
+  };
+
+  const scene = (d, result, score, phenotype) => {
     const W = 640;
     const H = 250;
     const active = result.tone === "good";
+    const geneSafe = esc(d.gene || "");
+    const nameSafe = esc(d.name || "");
+    const doseSafe = esc(result.dose || "");
     let s = "";
     s += `<rect x="16" y="26" width="176" height="86" rx="0" fill="rgba(237, 69, 111,0.06)" stroke="${active ? "rgba(52,211,153,0.5)" : "rgba(251,113,133,0.5)"}"/>
       <text x="104" y="50" text-anchor="middle" font-size="8.5" fill="#ff9db2">GENE</text>
-      <text x="104" y="70" text-anchor="middle" font-size="12" fill="#e6f9ff" font-family="monospace">${d.gene}</text>
-      <text x="104" y="90" text-anchor="middle" font-size="9" fill="${active ? "#6ee7b7" : "#fda4af"}">${phenotype}</text>`;
+      <text x="104" y="70" text-anchor="middle" font-size="12" fill="#e6f9ff" font-family="monospace">${geneSafe}</text>
+      <text x="104" y="90" text-anchor="middle" font-size="9" fill="${active ? "#6ee7b7" : "#fda4af"}">${esc(phenotype)}</text>`;
 
     s += `<path d="M 196 69 L 246 69" stroke="#4a4a4a" stroke-width="2" marker-end="url(#pgxArr)"/>
       <rect x="250" y="26" width="150" height="86" rx="0" fill="rgba(237, 69, 111,0.07)" stroke="rgba(237, 69, 111,0.4)"/>
@@ -321,33 +385,34 @@ function pgxPredictor(root) {
     s += `<path d="M 404 69 L 454 69" stroke="#4a4a4a" stroke-width="2" marker-end="url(#pgxArr)"/>
       <rect x="458" y="26" width="166" height="86" rx="0" fill="rgba(52,211,153,0.06)" stroke="${active ? "rgba(52,211,153,0.5)" : "rgba(251,113,133,0.55)"}"/>
       <text x="541" y="50" text-anchor="middle" font-size="8.5" fill="#a7f3d0">DRUG EXPOSURE / EFFECT</text>
-      <text x="541" y="72" text-anchor="middle" font-size="11" fill="${active ? "#6ee7b7" : "#fda4af"}">${result.label}</text>
-      <text x="541" y="92" text-anchor="middle" font-size="9" fill="#8b9bb3">${result.dose}</text>`;
+      <text x="541" y="72" text-anchor="middle" font-size="11" fill="${active ? "#6ee7b7" : "#fda4af"}">${esc(result.label)}</text>
+      <text x="541" y="92" text-anchor="middle" font-size="9" fill="#8b9bb3">${doseSafe}</text>`;
 
     s += `<defs><marker id="pgxArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4a4a4a"/></marker></defs>`;
 
     s += `<line x1="16" y1="140" x2="624" y2="140" stroke="rgba(148,163,184,0.12)"/>`;
-    s += `<text x="16" y="162" font-size="9.5" fill="#8a8a8a">${d.name} · ${d.cls}</text>`;
+    s += `<text x="16" y="162" font-size="9.5" fill="#8a8a8a">${nameSafe} · ${esc(d.cls || "")}</text>`;
     const steps = [
-      ["Genotype", d.gene],
-      ["Phenotype", phenotype],
-      ["Clinical action", result.dose],
+      ["Genotype", d.gene || ""],
+      ["Phenotype", phenotype || ""],
+      ["Clinical action", result.dose || ""],
     ];
     steps.forEach((st, i) => {
       const x = 16 + i * 206;
       s += `<rect x="${x}" y="176" width="190" height="52" rx="0" fill="#0a1322" stroke="#303030"/>
         <text x="${x + 12}" y="194" font-size="7.8" fill="#7a7a7a" letter-spacing=".08em">${st[0].toUpperCase()}</text>
-        <text x="${x + 12}" y="212" font-size="10" fill="#c3d0e3">${st[1].length > 27 ? st[1].slice(0, 26) + "…" : st[1]}</text>`;
+        <text x="${x + 12}" y="212" font-size="10" fill="#c3d0e3">${esc(st[1].length > 27 ? st[1].slice(0, 26) + "…" : st[1])}</text>`;
     });
     return svg(s, W, 244);
   };
 
   let render = () => {
-    const d = drug();
+    const baseD = drug();
     root.querySelector("#pgxGenotype").innerHTML = genotypeMarkup();
-    root.querySelector("#pgxGeneNote").textContent = d.note;
+    root.querySelector("#pgxGeneNote").textContent = baseD.note;
 
     const recompute = () => {
+      let d = baseD;
       let score = 1;
       let phenotype = "";
       let result;
@@ -359,9 +424,8 @@ function pgxPredictor(root) {
         state.customAct2 = num(value(root, "pgxCustomAct2"), 0.0);
         state.customDose = value(root, "pgxCustomDose") || "Titrate dose with therapeutic trough monitoring";
         score = state.customAct1 + state.customAct2;
-        d.name = state.customDrugName;
-        d.gene = state.customGene;
-        result = d.interpret(score);
+        d = { ...d, name: state.customDrugName, gene: state.customGene };
+        result = { ...d.interpret(score) };
         if (state.customDose) result.dose = state.customDose;
         phenotype = result.label;
       } else if (d.hla) {
@@ -395,14 +459,15 @@ function pgxPredictor(root) {
       }
 
       root.querySelector("#pgxPhenotype").textContent = phenotype;
-      root.querySelector("#pgxScene").innerHTML = scene(result, score, phenotype);
+      root.querySelector("#pgxScene").innerHTML = scene(d, result, score, phenotype);
+      drawPgxCanvas(root.querySelector("#pgxCanvas"), score, d, result);
       root.querySelector("#pgxVerdict").innerHTML = verdict(result.tone, result.label, result.text);
 
       const items = [
-        { k: "Gene", v: d.gene.split(" ")[0] },
+        { k: "Gene", v: esc((d.gene || "Gene").split(" ")[0]) },
         { k: "Activity score", v: fmt(score, 2) },
-        { k: "Phenotype", v: phenotype.length > 16 ? phenotype.slice(0, 15) + "…" : phenotype },
-        { k: "Dose", v: result.dose.length > 18 ? result.dose.slice(0, 17) + "…" : result.dose },
+        { k: "Phenotype", v: esc(phenotype.length > 16 ? phenotype.slice(0, 15) + "…" : phenotype) },
+        { k: "Dose", v: esc((result.dose || "").length > 18 ? result.dose.slice(0, 17) + "…" : result.dose) },
       ];
       root.querySelector("#pgxStats").innerHTML = stats(items);
 
@@ -416,19 +481,19 @@ function pgxPredictor(root) {
           ? `Binary result: <b class="mono" style="color:#ffd0da">${state.hla === "positive" ? "positive" : "negative"}</b>.<br>
              One allele is enough to trigger the hypersensitivity T-cell response — there is no carrier state.`
           : `Each allele contributes its activity score:<br>
-             <b class="mono" style="color:#ffd0da">${root.querySelector("#pgxA1") ? value(root, "pgxA1") : phenotype}</b>${
+             <b class="mono" style="color:#ffd0da">${root.querySelector("#pgxA1") ? value(root, "pgxA1") : esc(phenotype)}</b>${
                root.querySelector("#pgxA1") ? ` + <b class="mono" style="color:#ffd0da">${value(root, "pgxA2")}</b>` : ""
              } = ${fmt(score, 2)}.<br>
              Score → phenotype → prescribing action, following CPIC-style logic.`) +
         `</div>
         <p class="note">Allele frequencies differ sharply by ancestry — for example CYP2C19 *2 is common in East Asians, *17 in Europeans, and CYP2D6 duplications in North African and Oceanian populations. Genotype without ancestry context is easy to misread.</p>`;
-
-      root.querySelectorAll("#pgxGenotype select").forEach((el) => el.addEventListener("change", recompute));
-      root.querySelectorAll("#pgxGenotype input").forEach((el) => {
-        el.addEventListener("input", recompute);
-        el.addEventListener("change", recompute);
-      });
     };
+
+    root.querySelectorAll("#pgxGenotype select").forEach((el) => el.addEventListener("change", recompute));
+    root.querySelectorAll("#pgxGenotype input").forEach((el) => {
+      el.addEventListener("input", recompute);
+      el.addEventListener("change", recompute);
+    });
 
     recompute();
   };

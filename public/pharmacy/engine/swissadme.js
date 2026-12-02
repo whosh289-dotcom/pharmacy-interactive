@@ -119,6 +119,76 @@ export const CHEMICAL_LIBRARIES = [
   }
 ];
 
+/** Derive druglikeness, solubility, and passive ADME filters from core descriptors. */
+function computeDerivedAdme({ mw, logP, tpsa, rotb, hbd, hba, mr, aromaticProp = 0.4 }) {
+  const lipinski = [
+    mw > 500 ? `MW > 500 (${mw.toFixed(1)})` : null,
+    logP > 5.0 ? `LogP > 5.0 (${logP.toFixed(2)})` : null,
+    hbd > 5 ? `H-bond donors > 5 (${hbd})` : null,
+    hba > 10 ? `H-bond acceptors > 10 (${hba})` : null,
+  ].filter(Boolean);
+
+  const ghose = [
+    mw < 160 || mw > 480 ? `MW not in 160–480 (${mw.toFixed(1)})` : null,
+    logP < -0.4 || logP > 5.6 ? `LogP not in -0.4–5.6 (${logP.toFixed(2)})` : null,
+    mr < 40 || mr > 130 ? `MR not in 40–130 (${mr.toFixed(1)})` : null,
+  ].filter(Boolean);
+
+  const veber = [
+    rotb > 10 ? `Rotatable bonds > 10 (${rotb})` : null,
+    tpsa > 140 ? `TPSA > 140 (${tpsa.toFixed(1)})` : null,
+  ].filter(Boolean);
+
+  const egan = [
+    logP > 5.88 ? `LogP > 5.88 (${logP.toFixed(2)})` : null,
+    tpsa > 131.6 ? `TPSA > 131.6 (${tpsa.toFixed(1)})` : null,
+  ].filter(Boolean);
+
+  const muegge = [
+    mw < 200 || mw > 600 ? `MW not in 200–600 (${mw.toFixed(1)})` : null,
+    logP < -2.0 || logP > 5.0 ? `LogP not in -2.0–5.0 (${logP.toFixed(2)})` : null,
+    tpsa > 150 ? `TPSA > 150 (${tpsa.toFixed(1)})` : null,
+  ].filter(Boolean);
+
+  let bioavailabilityScore = 0.55;
+  if (lipinski.length > 1) bioavailabilityScore = 0.17;
+  else if (tpsa <= 75 && mw <= 400) bioavailabilityScore = 0.85;
+
+  const giAbsorption = tpsa <= 131.6 && logP <= 5.88 && mw <= 500 ? "High" : "Low";
+  const bbbPermeation = tpsa <= 79.0 && logP >= 0.4 && logP <= 5.0 && mw <= 400 ? "Yes" : "No";
+  const pgpSubstrate = (mw > 400 && logP > 2.8) || rotb > 8 ? "Yes" : "No";
+  const skinLogKp = Math.round(((0.71 * logP) - (0.0061 * mw) - 6.3) * 100) / 100;
+
+  const esolLogS = 0.16 - 0.63 * logP - 0.0062 * mw + 0.066 * rotb - 0.74 * aromaticProp;
+  const safeMw = Number.isFinite(mw) && mw > 0 ? mw : 180;
+  const esolMgMl = Math.pow(10, esolLogS) * safeMw * 1000;
+  let solubilityClass = "Very soluble";
+  if (esolLogS < -10) solubilityClass = "Insoluble";
+  else if (esolLogS < -6) solubilityClass = "Poorly soluble";
+  else if (esolLogS < -4) solubilityClass = "Moderately soluble";
+  else if (esolLogS < -2) solubilityClass = "Soluble";
+
+  return {
+    druglikeness: {
+      lipinski: { violations: lipinski.length, details: lipinski },
+      ghose: { violations: ghose.length, details: ghose },
+      veber: { violations: veber.length, details: veber },
+      egan: { violations: egan.length, details: egan },
+      muegge: { violations: muegge.length, details: muegge },
+      bioavailabilityScore,
+    },
+    giAbsorption,
+    bbbPermeation,
+    pgpSubstrate,
+    skinLogKp,
+    waterSolubility: {
+      logS: Math.round(esolLogS * 100) / 100,
+      mg_ml: esolMgMl < 0.001 ? esolMgMl.toExponential(2) : esolMgMl.toFixed(2),
+      solubilityClass,
+    },
+  };
+}
+
 export function computeSwissADME(smilesStr) {
   if (!smilesStr || typeof smilesStr !== "string") {
     throw new Error("Invalid SMILES sequence.");
@@ -239,69 +309,18 @@ export function computeSwissADME(smilesStr) {
   }
 
   const fsp3 = numCarbons > 0 ? Math.min(1.0, Math.max(0.0, sp3Carbons / numCarbons)) : 0;
+  const aromaticProp = heavyAtoms > 0 ? numAromaticAtoms / heavyAtoms : 0;
+  const derived = computeDerivedAdme({ mw, logP: crippenLogP, tpsa, rotb, hbd, hba, mr: crippenMR, aromaticProp });
 
-  // Lipinski
-  const lipinskiViolations = [
-    mw > 500 ? `MW > 500 (${mw.toFixed(1)})` : null,
-    crippenLogP > 5.0 ? `LogP > 5.0 (${crippenLogP.toFixed(2)})` : null,
-    hbd > 5 ? `H-bond donors > 5 (${hbd})` : null,
-    hba > 10 ? `H-bond acceptors > 10 (${hba})` : null
-  ].filter(Boolean);
-
-  // Ghose
-  const ghoseViolations = [
-    mw < 160 || mw > 480 ? `MW not in 160–480 (${mw.toFixed(1)})` : null,
-    crippenLogP < -0.4 || crippenLogP > 5.6 ? `LogP not in -0.4–5.6 (${crippenLogP.toFixed(2)})` : null,
-    crippenMR < 40 || crippenMR > 130 ? `MR not in 40–130 (${crippenMR.toFixed(1)})` : null
-  ].filter(Boolean);
-
-  // Veber
-  const veberViolations = [
-    rotb > 10 ? `Rotatable bonds > 10 (${rotb})` : null,
-    tpsa > 140 ? `TPSA > 140 (${tpsa.toFixed(1)})` : null
-  ].filter(Boolean);
-
-  // Egan
-  const eganViolations = [
-    crippenLogP > 5.88 ? `LogP > 5.88 (${crippenLogP.toFixed(2)})` : null,
-    tpsa > 131.6 ? `TPSA > 131.6 (${tpsa.toFixed(1)})` : null
-  ].filter(Boolean);
-
-  // Muegge
-  const mueggeViolations = [
-    mw < 200 || mw > 600 ? `MW not in 200–600 (${mw.toFixed(1)})` : null,
-    crippenLogP < -2.0 || crippenLogP > 5.0 ? `LogP not in -2.0–5.0 (${crippenLogP.toFixed(2)})` : null,
-    tpsa > 150 ? `TPSA > 150 (${tpsa.toFixed(1)})` : null
-  ].filter(Boolean);
-
-  let bioScore = 0.55;
-  if (lipinskiViolations.length > 1) {
-    bioScore = 0.17;
-  } else if (tpsa <= 75 && mw <= 400) {
-    bioScore = 0.85;
-  }
-
-  const giAbsorption = benchmark ? benchmark.verified.hia : (tpsa <= 131.6 && crippenLogP <= 5.88 && mw <= 500 ? "High" : "Low");
-  const bbbPermeation = benchmark ? benchmark.verified.bbb : (tpsa <= 79.0 && crippenLogP >= 0.4 && crippenLogP <= 5.0 && mw <= 400 ? "Yes" : "No");
-  const pgpSubstrate = (mw > 400 && crippenLogP > 2.8) || rotb > 8 ? "Yes" : "No";
+  const giAbsorption = benchmark ? benchmark.verified.hia : derived.giAbsorption;
+  const bbbPermeation = benchmark ? benchmark.verified.bbb : derived.bbbPermeation;
+  const pgpSubstrate = derived.pgpSubstrate;
 
   const cyp1a2 = numAromaticAtoms >= 6 && mw < 360 && crippenLogP > 1.0 ? "Yes" : "No";
   const cyp2c9 = s.includes("(=O)O") || (crippenLogP > 2.4 && tpsa < 80) ? "Yes" : "No";
   const cyp2c19 = crippenLogP > 2.0 && numAromaticAtoms >= 6 ? "Yes" : "No";
   const cyp2d6 = numNitrogens >= 1 && crippenLogP > 1.4 && tpsa < 70 ? "Yes" : "No";
   const cyp3a4 = mw > 400 || (numAromaticAtoms >= 10 && crippenLogP > 3.0) ? "Yes" : "No";
-
-  const skinLogKp = (0.71 * crippenLogP) - (0.0061 * mw) - 6.3;
-
-  const aromaticProp = heavyAtoms > 0 ? numAromaticAtoms / heavyAtoms : 0;
-  const esolLogS = 0.16 - (0.63 * crippenLogP) - (0.0062 * mw) + (0.066 * rotb) - (0.74 * aromaticProp);
-  const esolSolubilityMgMl = Math.pow(10, esolLogS) * mw * 1000;
-  let esolClass = "Soluble";
-  if (esolLogS < -10) esolClass = "Insoluble";
-  else if (esolLogS < -6) esolClass = "Poorly soluble";
-  else if (esolLogS < -4) esolClass = "Moderately soluble";
-  else if (esolLogS < -2) esolClass = "Soluble";
-  else esolClass = "Very soluble";
 
   const saScore = Math.min(10.0, Math.max(1.0, 1.8 + (mw / 180) + (rotb * 0.18) + (ringCount * 0.35) - (fsp3 * 0.4)));
 
@@ -318,11 +337,7 @@ export function computeSwissADME(smilesStr) {
     molarRefractivity: Math.round(crippenMR * 100) / 100,
     tpsa: Math.round(tpsa * 100) / 100,
     logP: Math.round(crippenLogP * 100) / 100,
-    waterSolubility: {
-      logS: Math.round(esolLogS * 100) / 100,
-      mg_ml: esolSolubilityMgMl < 0.001 ? esolSolubilityMgMl.toExponential(2) : esolSolubilityMgMl.toFixed(2),
-      solubilityClass: esolClass
-    },
+    waterSolubility: derived.waterSolubility,
     pharmacokinetics: {
       giAbsorption,
       bbbPermeation,
@@ -332,16 +347,9 @@ export function computeSwissADME(smilesStr) {
       cyp2c19,
       cyp2d6,
       cyp3a4,
-      skinLogKp: Math.round(skinLogKp * 100) / 100
+      skinLogKp: derived.skinLogKp
     },
-    druglikeness: {
-      lipinski: { violations: lipinskiViolations.length, details: lipinskiViolations },
-      ghose: { violations: ghoseViolations.length, details: ghoseViolations },
-      veber: { violations: veberViolations.length, details: veberViolations },
-      egan: { violations: eganViolations.length, details: eganViolations },
-      muegge: { violations: mueggeViolations.length, details: mueggeViolations },
-      bioavailabilityScore: bioScore
-    },
+    druglikeness: derived.druglikeness,
     medicinalChemistry: {
       syntheticAccessibility: Math.round(saScore * 10) / 10
     }
@@ -521,16 +529,25 @@ export function swissAdmeTool(root) {
       res.rotatableBonds = rotb;
       res.hbd = hbd;
       res.hba = hba;
-      const lipV = [];
-      if (mw > 500) lipV.push("MW > 500");
-      if (logP > 5) lipV.push("LogP > 5");
-      if (hbd > 5) lipV.push("HBD > 5");
-      if (hba > 10) lipV.push("HBA > 10");
-      res.druglikeness.lipinski = { violations: lipV.length, details: lipV };
-      const vebV = [];
-      if (rotb > 10) vebV.push("RotB > 10");
-      if (tpsa > 140) vebV.push("TPSA > 140");
-      res.druglikeness.veber = { violations: vebV.length, details: vebV };
+      const derivedOverride = computeDerivedAdme({
+        mw,
+        logP,
+        tpsa,
+        rotb,
+        hbd,
+        hba,
+        mr: res.molarRefractivity,
+        aromaticProp: res.heavyAtoms > 0 ? res.aromaticHeavyAtoms / res.heavyAtoms : 0.4,
+      });
+      res.druglikeness = derivedOverride.druglikeness;
+      res.waterSolubility = derivedOverride.waterSolubility;
+      res.pharmacokinetics = {
+        ...res.pharmacokinetics,
+        giAbsorption: derivedOverride.giAbsorption,
+        bbbPermeation: derivedOverride.bbbPermeation,
+        pgpSubstrate: derivedOverride.pgpSubstrate,
+        skinLogKp: derivedOverride.skinLogKp,
+      };
     }
 
     const linksHtml = b && !useOverride

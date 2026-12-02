@@ -642,9 +642,14 @@ function cascadeTool(root) {
     const c = cascade();
     const numSteps = c.steps.length;
 
-    const ampVals = [1, 15, 180, 2400, 48000, 1000000];
-    const logVals = ampVals.map(v => Math.log10(v));
+    const baseAmpLogs = [0, Math.log10(15), Math.log10(180), Math.log10(2400), Math.log10(48000), 6.0];
     const maxLog = 6.0;
+    const logVals = Array.from({ length: numSteps }, (_, i) => {
+      if (numSteps <= 1) return 0;
+      if (i === numSteps - 1) return maxLog;
+      if (numSteps === baseAmpLogs.length) return baseAmpLogs[i];
+      return (i / (numSteps - 1)) * maxLog;
+    });
 
     ctx.strokeStyle = "#162338";
     ctx.lineWidth = 1;
@@ -742,8 +747,8 @@ function cascadeTool(root) {
     const nodeH = 82;
     const gap = (W - 40 - n * nodeW) / Math.max(1, n - 1);
 
-    let s = arrowDefs("casArr", "#3b4f70");
-    s += `<svg viewBox="0 0 ${W} 120" class="timeline-svg" style="max-width:100%;height:auto">`;
+    let s = `<svg viewBox="0 0 ${W} 120" class="timeline-svg" style="max-width:100%;height:auto">`;
+    s += arrowDefs("casArr", "#3b4f70");
     for (let i = 0; i < n; i++) {
       const x = 20 + i * (nodeW + gap);
       const act = i <= idx;
