@@ -1,0 +1,81 @@
+{
+  "target": "https://pharmacy-interactive.pages.dev/",
+  "finalUrl": "https://pharmacy-interactive.pages.dev/",
+  "status": 200,
+  "auditedAt": "2026-12-02T11:11:52.722Z",
+  "rubric": "Security-Headers-style transparent local rubric (100 points)",
+  "grade": "A+",
+  "score": 100,
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "id": "content-security-policy",
+      "label": "Content-Security-Policy",
+      "weight": 25,
+      "pass": true,
+      "detail": "script-src 'self' 'wasm-unsafe-eval' https://3Dmol.org"
+    },
+    {
+      "id": "strict-transport-security",
+      "label": "Strict-Transport-Security",
+      "weight": 20,
+      "pass": true,
+      "detail": "max-age=31536000; includeSubDomains; preload"
+    },
+    {
+      "id": "frame-protection",
+      "label": "Clickjacking protection",
+      "weight": 15,
+      "pass": true,
+      "detail": "DENY"
+    },
+    {
+      "id": "content-type-options",
+      "label": "X-Content-Type-Options",
+      "weight": 10,
+      "pass": true,
+      "detail": "nosniff"
+    },
+    {
+      "id": "referrer-policy",
+      "label": "Referrer-Policy",
+      "weight": 10,
+      "pass": true,
+      "detail": "strict-origin-when-cross-origin"
+    },
+    {
+      "id": "permissions-policy",
+      "label": "Permissions-Policy",
+      "weight": 10,
+      "pass": true,
+      "detail": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    },
+    {
+      "id": "cross-origin-opener-policy",
+      "label": "Cross-Origin-Opener-Policy",
+      "weight": 5,
+      "pass": true,
+      "detail": "same-origin"
+    },
+    {
+      "id": "cross-origin-resource-policy",
+      "label": "Cross-Origin-Resource-Policy",
+      "weight": 5,
+      "pass": true,
+      "detail": "same-origin"
+    }
+  ],
+  "headers": {
+    "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://3Dmol.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://files.rcsb.org https://api.fda.gov https://pubchem.ncbi.nlm.nih.gov; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "x-xss-protection": "0",
+    "access-control-allow-origin": null
+  }
+}

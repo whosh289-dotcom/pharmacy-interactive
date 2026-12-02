@@ -20,7 +20,7 @@ const PHARMACY_FILE = resolve(PUBLIC, "pharmacy.html");
 const TOOLS_DIR = resolve(PUBLIC, "tools");
 const SITEMAP_FILE = resolve(PUBLIC, "sitemap.xml");
 const BASE_URL = "https://pharmacy-interactive.pages.dev";
-const LASTMOD = "2026-12-01";
+const LASTMOD = "2026-12-02";
 const START = "<!-- tool-index:start -->";
 const END = "<!-- tool-index:end -->";
 
@@ -77,7 +77,8 @@ for (const tool of TOOLS) {
   const catName = cat ? cat.name : tool.cat;
   const pageUrl = `${BASE_URL}/tools/${tool.id}`;
   const titleText = `${tool.title} — Pharmacy Interactive`;
-  const descText = `${tool.blurb} Free, 100% on-device ${catName.toLowerCase()} calculator in Pharmacy Interactive.`;
+  const rawDesc = `${tool.blurb} Free, 100% on-device ${catName.toLowerCase()} calculator in Pharmacy Interactive.`;
+  const descText = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).replace(/\s+\S*$/, "")}…` : rawDesc;
   const siblings = (byCat.get(tool.cat) || []).filter((s) => s.id !== tool.id);
   const siblingList = siblings.length
     ? siblings
@@ -117,6 +118,28 @@ for (const tool of TOOLS) {
             { "@type": "ListItem", position: 1, name: "Pharmacy Interactive", item: `${BASE_URL}/` },
             { "@type": "ListItem", position: 2, name: catName, item: `${BASE_URL}/#cat-${tool.cat}` },
             { "@type": "ListItem", position: 3, name: tool.title, item: pageUrl },
+          ],
+        },
+        {
+          "@type": "FAQPage",
+          "@id": `${pageUrl}#faq`,
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: `What does ${tool.title} calculate?`,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `${tool.title} is part of Pharmacy Interactive (${catName}): ${tool.blurb}`,
+              },
+            },
+            {
+              "@type": "Question",
+              name: `Does ${tool.title} upload patient data?`,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. Every calculation runs deterministically on-device inside your browser with zero uploads, zero account sign-up, and zero telemetry.",
+              },
+            },
           ],
         },
       ],
@@ -200,8 +223,21 @@ ${ldJson}
       </div>
       <section class="panel" style="padding:18px 20px;margin-bottom:20px">
         <h2 style="font-size:16px;margin:0 0 8px">About ${esc(tool.title)}</h2>
-        <p style="margin:0 0 10px;opacity:.9">${esc(descText)} All computations run locally in your browser tab with zero patient data upload and zero telemetry.</p>
+        <p style="margin:0 0 10px;opacity:.9">${esc(tool.blurb)} Free, 100% on-device ${esc(catName.toLowerCase())} tool in Pharmacy Interactive. All computations run locally in your browser tab with zero patient data upload and zero telemetry.</p>
         <p style="margin:0;opacity:.85">Category: <strong>${esc(catName)}</strong> · <a href="/">All ${TOOLS.length} Pharmacy Interactive tools</a> · <a href="/dockflow">DockFlow 3D Docking</a></p>
+      </section>
+      <section class="panel" style="padding:18px 20px;margin-bottom:20px">
+        <h2 style="font-size:15px;margin:0 0 8px">Frequently asked questions</h2>
+        <dl style="margin:0;display:grid;gap:10px;font-size:13.5px">
+          <div>
+            <dt style="font-weight:700">What does ${esc(tool.title)} calculate?</dt>
+            <dd style="margin:3px 0 0;opacity:.9">${esc(tool.title)} is part of Pharmacy Interactive (${esc(catName)}): ${esc(tool.blurb)}</dd>
+          </div>
+          <div>
+            <dt style="font-weight:700">Does ${esc(tool.title)} upload patient data?</dt>
+            <dd style="margin:3px 0 0;opacity:.9">No. Every calculation runs deterministically on-device inside your browser with zero uploads, zero account sign-up, and zero telemetry.</dd>
+          </div>
+        </dl>
       </section>
       <section class="panel" style="padding:18px 20px">
         <h2 style="font-size:15px;margin:0 0 10px">More tools in ${esc(catName)}</h2>
